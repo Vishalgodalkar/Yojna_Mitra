@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Scheme Details – AgriScheme</title>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Public Sans', sans-serif; background: #f5f7fb; }
+
+    /* skeleton pulse */
+    @keyframes shimmer {
+      0%   { background-position: -600px 0; }
+      100% { background-position: 600px 0; }
+    }
+    .skel {
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 1200px 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    /* hero description line-clamp */
+    .hero-desc {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* sticky sidebar on desktop */
+    @media (min-width: 1024px) {
+      .sticky-sidebar { position: sticky; top: 80px; }
+    }
+
+    /* category badge colours */
+    .badge-Agriculture    { background: #dcfce7; color: #166534; }
+    .badge-Financial      { background: #dbeafe; color: #1e40af; }
+    .badge-Irrigation     { background: #cffafe; color: #0e7490; }
+    .badge-Equipment      { background: #ffedd5; color: #9a3412; }
+    .badge-Fisheries      { background: #ccfbf1; color: #115e59; }
+    .badge-Livestock      { background: #fef3c7; color: #92400e; }
+    .badge-Horticulture   { background: #ecfccb; color: #3f6212; }
+    .badge-Rural          { background: #ede9fe; color: #5b21b6; }
+    .badge-Social         { background: #fce7f3; color: #9d174d; }
+    .badge-default        { background: #f0fdf4; color: #15803d; }
+  </style>
+</head>
+
+<body class="min-h-screen">
+
+<!-- ========== HEADER ========== -->
+<header class="bg-white border-b shadow-sm sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+    <button onclick="window.location.href='index.html'"
+      class="flex items-center gap-2 text-xl font-bold text-green-700">
+      🌾 <span class="hidden sm:inline">AgriScheme</span>
+    </button>
+    <div class="flex items-center gap-3">
+      <button onclick="history.back()"
+        class="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-xl text-sm font-semibold transition">
+        ← <span data-i18n="back">Back</span>
+      </button>
+      <button onclick="window.location.href='schemes.html'"
+        class="hidden sm:flex items-center gap-1.5 bg-green-700 hover:bg-green-800 text-white px-4 py-2 rounded-xl text-sm font-semibold transition"
+        data-i18n="allSchemes">
+        All Schemes
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ========== LOADING SKELETON ========== -->
+<div id="loadingSkeleton">
+  <!-- Hero skeleton -->
+  <div class="relative h-64 sm:h-80 bg-gray-200 overflow-hidden">
+    <div class="absolute inset-0 skel"></div>
+    <div class="absolute inset-0 flex items-end">
+      <div class="max-w-7xl mx-auto px-6 pb-8 w-full space-y-3">
+        <div class="skel h-5 w-24 rounded-full"></div>
+        <div class="skel h-9 w-3/4"></div>
+        <div class="skel h-4 w-1/2"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Body skeleton -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 space-y-6">
+        <div class="bg-white rounded-2xl p-6 space-y-4">
+          <div class="skel h-6 w-40"></div>
+          <div class="skel h-4 w-full"></div>
+          <div class="skel h-4 w-5/6"></div>
+          <div class="skel h-4 w-4/6"></div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 space-y-4">
+          <div class="skel h-6 w-32"></div>
+          <div class="skel h-4 w-full"></div>
+          <div class="skel h-4 w-full"></div>
+        </div>
+      </div>
+      <div class="space-y-6">
+        <div class="bg-white rounded-2xl p-6 space-y-4">
+          <div class="skel h-6 w-32"></div>
+          <div class="skel h-4 w-full"></div>
+          <div class="skel h-4 w-2/3"></div>
+        </div>
+        <div class="skel h-14 rounded-2xl"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE CONTENT (hidden until loaded) ========== -->
+<div id="pageContent" style="display:none;">
+
+  <!-- ========== HERO ========== -->
+  <section class="relative h-64 sm:h-80 overflow-hidden">
+    <img id="schemeImage"
+      src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?q=80&w=1400&auto=format&fit=crop"
+      class="w-full h-full object-cover" alt="Scheme hero">
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+
+    <div class="absolute inset-0 flex items-end">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-6 sm:pb-8 w-full">
+        <span id="categoryBadge"
+          class="inline-block px-3 py-1 rounded-full text-xs font-bold mb-3 badge-default">
+          Government Scheme
+        </span>
+        <h1 id="name" class="text-2xl sm:text-4xl font-bold text-white mb-2 leading-tight">
+          Scheme Name
+        </h1>
+        <p id="description" class="hero-desc text-sm sm:text-base text-gray-200 max-w-3xl">
+          Scheme description
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== MAIN ========== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+      <!-- ===== LEFT: MAIN CONTENT ===== -->
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- BENEFITS -->
+        <section id="benefitsSection" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h2 class="text-xl font-bold text-gray-800" data-i18n="benefits">Key Benefits</h2>
+          </div>
+          <div id="benefits" class="grid sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- ELIGIBILITY -->
+        <section id="eligibilitySection" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+              </svg>
+            </div>
+            <h2 class="text-xl font-bold text-gray-800" data-i18n="eligibilityCriteria">Eligibility Criteria</h2>
+          </div>
+          <div id="eligibility" class="space-y-3"></div>
+        </section>
+
+        <!-- VIDEO -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-red-600" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </div>
+            <h2 class="text-xl font-bold text-gray-800" data-i18n="videoGuide">How to Apply – Video Guide</h2>
+          </div>
+          <div id="videoContainer"
+            class="w-full rounded-xl overflow-hidden bg-gray-100 flex items-center justify-center"
+            style="aspect-ratio: 16/9; min-height: 200px;">
+            <div class="flex flex-col items-center gap-2 text-gray-400">
+              <svg class="w-8 h-8 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <p class="text-sm">Loading video...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SUBSIDY DETAILS (only shown if subsidy text exists) -->
+        <section id="subsidySection" class="bg-amber-50 border border-amber-100 rounded-2xl p-6" style="display:none;">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-9 h-9 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0">
+              <svg class="w-5 h-5 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h2 class="text-xl font-bold text-amber-800" data-i18n="subsidy">Financial Support / Subsidy</h2>
+          </div>
+          <p id="subsidyText" class="text-amber-900 text-sm leading-relaxed"></p>
+        </section>
+
+      </div>
+
+      <!-- ===== RIGHT SIDEBAR ===== -->
+      <aside class="space-y-5 sticky-sidebar self-start">
+
+        <!-- APPLY BUTTON (prominent, top of sidebar) -->
+        <section class="bg-green-700 rounded-2xl p-6 text-white text-center shadow-lg">
+          <div class="text-3xl mb-2">🏛️</div>
+          <h2 class="text-lg font-bold mb-1" data-i18n="readyToApply">Ready to Apply?</h2>
+          <p class="text-green-100 text-sm mb-5" data-i18n="readyToApplyDesc">Access the official government portal to submit your application.</p>
+          <a id="applyLink" href="#" target="_blank" rel="noopener noreferrer"
+            class="block w-full bg-white text-green-800 font-bold py-3 rounded-xl hover:bg-green-50 transition text-sm">
+            Find on MyScheme.gov.in →
+          </a>
+        </section>
+
+        <!-- SCHEME INFO -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-lg font-bold text-gray-800 mb-4" data-i18n="schemeInfo">Scheme Info</h2>
+          <div class="space-y-4">
+
+            <div class="flex items-start justify-between gap-3">
+              <span class="text-sm text-gray-500 font-medium flex-shrink-0" data-i18n="categoryFilter">Category</span>
+              <span id="categoryText"
+                class="text-sm font-bold text-right px-2.5 py-1 rounded-full badge-default">–</span>
+            </div>
+
+            <div class="flex items-start justify-between gap-3">
+              <span class="text-sm text-gray-500 font-medium flex-shrink-0" data-i18n="applicableIn">Applicable In</span>
+              <span id="state" class="text-sm font-bold text-right">–</span>
+            </div>
+
+            <div class="flex items-start justify-between gap-3">
+              <span class="text-sm text-gray-500 font-medium flex-shrink-0" data-i18n="cropType">Crop Type</span>
+              <span id="cropType" class="text-sm font-bold text-right">–</span>
+            </div>
+
+            <div class="flex items-start justify-between gap-3">
+              <span class="text-sm text-gray-500 font-medium flex-shrink-0" data-i18n="ministry">Ministry</span>
+              <span id="ministry" class="text-sm font-bold text-right leading-snug">–</span>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- REQUIRED DOCUMENTS -->
+        <section id="documentsSection" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <div class="flex items-center gap-2 mb-4">
+            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <h2 class="text-lg font-bold text-gray-800" data-i18n="requiredDocuments">Required Documents</h2>
+          </div>
+          <div id="documents" class="space-y-2.5"></div>
+        </section>
+
+        <!-- SHARE -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+          <h2 class="text-sm font-bold text-gray-800 mb-3" data-i18n="share">Share this Scheme</h2>
+          <div class="flex gap-2">
+            <button onclick="shareScheme()"
+              class="flex-1 bg-green-50 hover:bg-green-100 text-green-700 font-semibold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+              </svg>
+              <span data-i18n="share">Share</span>
+            </button>
+            <button onclick="copyLink()"
+              class="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+              <span data-i18n="copyLink">Copy Link</span>
+            </button>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- MOBILE STICKY APPLY BAR -->
+  <div class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 z-40 shadow-lg">
+    <a id="applyLinkMobile" href="#" target="_blank" rel="noopener noreferrer"
+      class="block w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3.5 rounded-2xl text-center text-sm transition">
+      Find on MyScheme.gov.in →
+    </a>
+  </div>
+  <div class="lg:hidden h-20"></div><!-- spacer for sticky bar -->
+
+</div><!-- end #pageContent -->
+
+<!-- ========== FOOTER ========== -->
+<footer class="bg-white border-t mt-8">
+  <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+    <p class="text-sm text-gray-400">© 2024 AgriScheme. Empowering Farmers Through Technology.</p>
+    <div class="flex gap-5 text-sm text-gray-400">
+      <a href="#" class="hover:text-green-700 transition">Privacy</a>
+      <a href="#" class="hover:text-green-700 transition">Support</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// -------- toast helper --------
+function showToast(msg, type = 'success') {
+  const el = document.createElement('div');
+  const colors = type === 'success'
+    ? 'bg-green-700 text-white'
+    : 'bg-red-600 text-white';
+  el.className = `fixed top-20 right-4 z-[999] px-5 py-3 rounded-xl shadow-xl text-sm font-semibold ${colors} transition-all duration-300`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+}
+
+function shareScheme() {
+  if (navigator.share) {
+    navigator.share({ title: document.getElementById('name').textContent, url: location.href });
+  } else {
+    copyLink();
+  }
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(location.href)
+    .then(() => showToast('Link copied!'))
+    .catch(() => showToast('Could not copy link', 'error'));
+}
+
+// -------- category badge colour --------
+const CATEGORY_CLASS = {
+  'Agriculture': 'badge-Agriculture',
+  'Financial Aid': 'badge-Financial',
+  'Irrigation': 'badge-Irrigation',
+  'Equipment': 'badge-Equipment',
+  'Fisheries': 'badge-Fisheries',
+  'Livestock': 'badge-Livestock',
+  'Horticulture': 'badge-Horticulture',
+  'Rural Development': 'badge-Rural',
+  'Social Welfare': 'badge-Social',
+};
+
+function applyBadgeColor(el, category) {
+  const cls = CATEGORY_CLASS[category] || 'badge-default';
+  el.className = el.className.replace(/badge-\S+/g, '') + ' ' + cls;
+}
+
+// -------- render helpers --------
+function renderBenefits(benefits) {
+  const el = document.getElementById('benefits');
+  if (!benefits || benefits.length === 0) {
+    el.innerHTML = `
+      <div class="col-span-2 flex flex-col items-center gap-2 py-8 text-gray-400">
+        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+        </svg>
+        <p class="text-sm">Benefits information not available for this scheme.</p>
+      </div>`;
+    return;
+  }
+  el.innerHTML = benefits.map(b => `
+    <div class="flex items-start gap-3 bg-green-50 border border-green-100 rounded-xl p-4">
+      <span class="mt-0.5 w-5 h-5 flex-shrink-0 bg-green-500 rounded-full flex items-center justify-center">
+        <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+        </svg>
+      </span>
+      <p class="text-sm text-gray-700 font-medium leading-relaxed">${escHtml(b)}</p>
+    </div>`).join('');
+}
+
+function renderEligibility(eligibility) {
+  const el = document.getElementById('eligibility');
+  if (!eligibility || eligibility.length === 0) {
+    el.innerHTML = `
+      <div class="flex flex-col items-center gap-2 py-8 text-gray-400">
+        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <p class="text-sm">Eligibility details not specified for this scheme.</p>
+        <p class="text-xs text-center max-w-xs">Visit the official portal for full eligibility criteria.</p>
+      </div>`;
+    return;
+  }
+  el.innerHTML = eligibility.map((e, i) => `
+    <div class="flex items-start gap-3 p-4 rounded-xl border border-gray-100 hover:border-blue-100 hover:bg-blue-50/30 transition-colors">
+      <span class="flex-shrink-0 w-6 h-6 bg-blue-100 text-blue-700 rounded-lg flex items-center justify-center text-xs font-bold">${i + 1}</span>
+      <p class="text-sm text-gray-700 font-medium leading-relaxed">${escHtml(e)}</p>
+    </div>`).join('');
+}
+
+function renderDocuments(documents) {
+  const el = document.getElementById('documents');
+  const section = document.getElementById('documentsSection');
+  if (!documents || documents.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+  el.innerHTML = documents.map(d => `
+    <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100">
+      <span class="flex-shrink-0 w-8 h-8 bg-gray-200 rounded-lg flex items-center justify-center text-sm">📄</span>
+      <p class="text-sm text-gray-700 font-medium">${escHtml(d)}</p>
+    </div>`).join('');
+}
+
+function escHtml(str) {
+  const d = document.createElement('div');
+  d.appendChild(document.createTextNode(str));
+  return d.innerHTML;
+}
+
+// -------- main loader --------
+async function loadSchemeDetails() {
+  const id = new URLSearchParams(location.search).get('id');
+  if (!id) { window.location.href = 'schemes.html'; return; }
+
+  try {
+    const res = await fetch('http://localhost:5000/scheme/' + id);
+    if (!res.ok) throw new Error('Not found');
+    const s = await res.json();
+
+    // —— basic info ——
+    document.title = (s.name || 'Scheme Details') + ' – AgriScheme';
+    document.getElementById('name').textContent = s.name || 'Scheme Details';
+
+    // Truncate description for hero (max ~220 chars)
+    const desc = s.description || '';
+    document.getElementById('description').textContent = desc;
+
+    // Category badge
+    const heroB = document.getElementById('categoryBadge');
+    const sideB = document.getElementById('categoryText');
+    heroB.textContent = s.category || 'Government Scheme';
+    sideB.textContent = s.category || '–';
+    applyBadgeColor(heroB, s.category);
+    applyBadgeColor(sideB, s.category);
+
+    document.getElementById('state').textContent = s.state === 'All' ? 'All India' : (s.state || '–');
+    document.getElementById('cropType').textContent = s.cropType === 'All' ? 'All Crops' : (s.cropType || '–');
+    document.getElementById('ministry').textContent = s.ministry || '–';
+
+    // Subsidy section
+    if (s.subsidy && s.subsidy.trim()) {
+      document.getElementById('subsidySection').style.display = 'block';
+      document.getElementById('subsidyText').textContent = s.subsidy;
+    }
+
+    // Apply link (sidebar + mobile bar)
+    const isUrl = s.applyLink && (s.applyLink.startsWith('http://') || s.applyLink.startsWith('https://'));
+    const applyHref = isUrl ? s.applyLink : 'https://www.myscheme.gov.in/search?q=' + encodeURIComponent(s.name);
+    const applyLabel = isUrl ? 'Visit Official Website →' : 'Find on MyScheme.gov.in →';
+    document.getElementById('applyLink').href = applyHref;
+    document.getElementById('applyLink').textContent = applyLabel;
+    document.getElementById('applyLinkMobile').href = applyHref;
+    document.getElementById('applyLinkMobile').textContent = applyLabel;
+
+    // —— sections ——
+    renderBenefits(s.benefits);
+    renderEligibility(s.eligibility);
+    renderDocuments(s.documents);
+
+    // —— video ——
+    loadVideo(s.name);
+
+    // —— show page ——
+    document.getElementById('loadingSkeleton').style.display = 'none';
+    document.getElementById('pageContent').style.display = 'block';
+
+    // Re-apply i18n translations after dynamic content is shown
+    if (window.i18n) window.i18n.apply();
+
+  } catch (err) {
+    document.getElementById('loadingSkeleton').innerHTML = `
+      <div class="flex flex-col items-center justify-center min-h-[50vh] gap-4 text-gray-400 px-6 text-center">
+        <svg class="w-14 h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <p class="text-lg font-semibold text-gray-600">Could not load scheme details.</p>
+        <p class="text-sm">Please check your connection and try again.</p>
+        <button onclick="history.back()"
+          class="mt-2 bg-green-700 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-800 transition">
+          ← Go Back
+        </button>
+      </div>`;
+  }
+}
+
+async function loadVideo(schemeName) {
+  const container = document.getElementById('videoContainer');
+  const youtubeSearch = 'https://www.youtube.com/results?search_query=' +
+    encodeURIComponent(schemeName + ' government scheme how to apply');
+
+  try {
+    const res = await fetch('http://localhost:5000/youtube-video/' + encodeURIComponent(schemeName));
+    const data = await res.json();
+
+    if (data.videoId && data.thumbnail) {
+      container.innerHTML = `
+        <a href="${data.watchUrl}" target="_blank" rel="noopener noreferrer"
+          class="relative block w-full h-full group">
+          <img src="${data.thumbnail}" alt="${escHtml(data.title || schemeName)}"
+            class="w-full h-full object-cover" loading="lazy"/>
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/40 group-hover:bg-black/55 transition-colors">
+            <div class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+              <svg class="w-7 h-7 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </div>
+            <span class="text-white text-sm font-semibold bg-black/60 px-4 py-1.5 rounded-full backdrop-blur-sm">
+              Watch on YouTube
+            </span>
+          </div>
+        </a>`;
+    } else {
+      container.innerHTML = `
+        <div class="flex flex-col items-center justify-center gap-4 p-8 text-center h-full">
+          <div class="w-14 h-14 bg-gray-200 rounded-full flex items-center justify-center">
+            <svg class="w-7 h-7 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </div>
+          <p class="text-gray-500 text-sm font-medium">No video guide available for this scheme.</p>
+          <a href="${youtubeSearch}" target="_blank" rel="noopener noreferrer"
+            class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition">
+            Search on YouTube
+          </a>
+        </div>`;
+    }
+  } catch {
+    container.innerHTML = `
+      <div class="flex flex-col items-center justify-center gap-3 p-8 text-center h-full">
+        <p class="text-gray-400 text-sm">Could not load video.</p>
+        <a href="${youtubeSearch}" target="_blank" rel="noopener noreferrer"
+          class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition">
+          Search on YouTube
+        </a>
+      </div>`;
+  }
+}
+
+// Boot
+loadSchemeDetails();
+</script>
+
+<script src="i18n.js"></script>
+<script src="chatbot.js"></script>
+</body>
+</html>

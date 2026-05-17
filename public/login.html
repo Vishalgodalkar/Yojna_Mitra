@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – AgriScheme</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary:       '#154212',
+            'primary-700': '#1a5216',
+            'primary-600': '#1e6118',
+            'primary-100': '#dcfce7',
+            'primary-50':  '#f0fdf4',
+          },
+          fontFamily: { sans: ['Public Sans', 'ui-sans-serif', 'system-ui'] },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Public Sans', sans-serif; }
+
+    .field-input {
+      width: 100%;
+      height: 52px;
+      padding: 0 16px 0 44px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+    .field-input:focus { border-color: #154212; }
+    .field-input.no-icon { padding-left: 16px; }
+
+    .field-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.5s ease forwards; }
+
+    @keyframes pulse-ring {
+      0%   { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+    .otp-box {
+      width: 56px;
+      height: 64px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: #154212;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .otp-box:focus {
+      border-color: #154212;
+      box-shadow: 0 0 0 3px rgba(21,66,18,0.12);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-gray-50 flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-white border-b border-gray-200 h-16 flex items-center px-6 fixed top-0 w-full z-50">
+    <a href="index.html" class="flex items-center gap-2 text-primary font-bold text-xl">
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" fill="currentColor"/>
+      </svg>
+      <svg class="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20c4 0 4-2 8-2s4 2 8 2v-2c-4 0-4-2-8-2-1.17 0-1.93.1-2.54.21C14.72 12.04 16.5 9 17 8z"/>
+      </svg>
+      AgriScheme
+    </a>
+    <div class="ml-auto">
+      <a href="signup.html" class="text-sm text-gray-500 hover:text-primary transition font-medium">New here? <span class="text-primary font-semibold">Create account</span></a>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="flex-1 flex items-center justify-center pt-16 px-4 py-8">
+
+    <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden flex border border-gray-100">
+
+      <!-- LEFT PANEL -->
+      <div class="hidden lg:flex lg:w-1/2 relative bg-primary flex-col justify-end p-12 min-h-[600px]">
+        <div class="absolute inset-0 overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?q=80&w=1400&auto=format&fit=crop"
+            alt="Farming"
+            class="w-full h-full object-cover opacity-30"
+          />
+        </div>
+        <!-- Decorative dots -->
+        <div class="absolute top-10 right-10 w-32 h-32 opacity-10">
+          <svg viewBox="0 0 100 100" fill="white">
+            <circle cx="10" cy="10" r="3"/><circle cx="30" cy="10" r="3"/><circle cx="50" cy="10" r="3"/>
+            <circle cx="70" cy="10" r="3"/><circle cx="90" cy="10" r="3"/>
+            <circle cx="10" cy="30" r="3"/><circle cx="30" cy="30" r="3"/><circle cx="50" cy="30" r="3"/>
+            <circle cx="70" cy="30" r="3"/><circle cx="90" cy="30" r="3"/>
+            <circle cx="10" cy="50" r="3"/><circle cx="30" cy="50" r="3"/><circle cx="50" cy="50" r="3"/>
+            <circle cx="70" cy="50" r="3"/><circle cx="90" cy="50" r="3"/>
+          </svg>
+        </div>
+        <div class="relative z-10">
+          <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center mb-6">
+            <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20c4 0 4-2 8-2s4 2 8 2v-2c-4 0-4-2-8-2-1.17 0-1.93.1-2.54.21C14.72 12.04 16.5 9 17 8z"/>
+            </svg>
+          </div>
+          <h2 class="text-4xl font-bold text-white mb-4 leading-tight">Smart Farming<br/>Starts Here</h2>
+          <p class="text-white/80 text-lg leading-relaxed mb-8">Access personalized government schemes tailored to your farm and location.</p>
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center gap-3 text-white/90 text-sm">
+              <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+              </div>
+              Discover schemes you qualify for
+            </div>
+            <div class="flex items-center gap-3 text-white/90 text-sm">
+              <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+              </div>
+              Live market & MSP prices
+            </div>
+            <div class="flex items-center gap-3 text-white/90 text-sm">
+              <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+              </div>
+              Step-by-step application guides
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="flex-1 flex flex-col justify-center p-8 md:p-12">
+
+        <!-- STEP 1: Login form -->
+        <div id="loginStep" class="fade-up max-w-md w-full mx-auto">
+
+          <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2" data-i18n="welcomeBack">Welcome back</h1>
+            <p class="text-gray-500" data-i18n="loginSubtitle">Enter your credentials to continue.</p>
+          </div>
+
+          <div class="space-y-5">
+
+            <!-- Email -->
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2" data-i18n="emailAddress">Email Address</label>
+              <div class="relative">
+                <svg class="field-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                <input id="email" type="email" placeholder="you@example.com" class="field-input" data-i18n-placeholder="emailPlaceholder"/>
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2" data-i18n="password">Password</label>
+              <div class="relative">
+                <svg class="field-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+                <input id="password" type="password" placeholder="Enter your password" class="field-input"/>
+              </div>
+            </div>
+
+            <button
+              onclick="login()"
+              class="w-full h-14 bg-primary hover:bg-primary-700 text-white rounded-xl text-base font-semibold transition shadow-lg shadow-primary/20"
+              data-i18n="continueBtn"
+            >
+              Continue
+            </button>
+
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-gray-100 text-center">
+            <p class="text-gray-500 text-sm"><span data-i18n="noAccount">Don't have an account?</span> <a href="signup.html" class="text-primary font-semibold hover:underline" data-i18n="signup">Sign up</a></p>
+          </div>
+
+        </div>
+
+        <!-- STEP 2: OTP Verification (shown after login() succeeds) -->
+        <div id="otpStep" class="hidden max-w-md w-full mx-auto">
+          <div class="mb-8">
+            <div class="w-14 h-14 bg-primary-100 rounded-2xl flex items-center justify-center mb-4">
+              <svg class="w-7 h-7 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2" data-i18n="checkEmail">Check your email</h1>
+            <p class="text-gray-500"><span data-i18n="otpSent">We've sent a 4-digit verification code to</span> <span id="otpEmailDisplay" class="font-semibold text-gray-700"></span></p>
+          </div>
+
+          <div class="space-y-6">
+            <!-- Hidden OTP input (used by script.js) -->
+            <div id="otpSection">
+              <label class="block text-sm font-semibold text-gray-700 mb-4" data-i18n="enterCode">Enter verification code</label>
+              <div class="flex gap-3 justify-center" id="otpBoxes">
+                <input type="text" maxlength="1" class="otp-box" data-idx="0" inputmode="numeric"/>
+                <input type="text" maxlength="1" class="otp-box" data-idx="1" inputmode="numeric"/>
+                <input type="text" maxlength="1" class="otp-box" data-idx="2" inputmode="numeric"/>
+                <input type="text" maxlength="1" class="otp-box" data-idx="3" inputmode="numeric"/>
+              </div>
+              <!-- Hidden real input for script.js compatibility -->
+              <input type="text" id="otp" maxlength="4" class="sr-only" aria-hidden="true"/>
+            </div>
+
+            <button
+              onclick="verifyOTP()"
+              class="w-full h-14 bg-primary hover:bg-primary-700 text-white rounded-xl text-base font-semibold transition shadow-lg shadow-primary/20"
+              data-i18n="verifyBtn"
+            >
+              Verify Code
+            </button>
+
+            <p class="text-center text-sm text-gray-500">
+              Didn't receive the code?
+              <button onclick="login()" class="text-primary font-semibold hover:underline ml-1">Resend</button>
+            </p>
+            <p class="text-center text-sm">
+              <button onclick="goBackToLogin()" class="text-gray-400 hover:text-gray-600 transition">← Use different email</button>
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    // OTP box auto-advance
+    const otpBoxes = document.querySelectorAll('.otp-box');
+    const hiddenOtp = document.getElementById('otp');
+
+    function syncOtp() {
+      hiddenOtp.value = Array.from(otpBoxes).map(b => b.value).join('');
+    }
+
+    otpBoxes.forEach((box, i) => {
+      box.addEventListener('input', (e) => {
+        const val = e.target.value.replace(/\D/g, '');
+        box.value = val.slice(-1);
+        syncOtp();
+        if (val && i < otpBoxes.length - 1) otpBoxes[i + 1].focus();
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !box.value && i > 0) otpBoxes[i - 1].focus();
+        if (e.key === 'Enter') verifyOTP();
+      });
+      box.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 4);
+        paste.split('').forEach((ch, j) => { if (otpBoxes[j]) otpBoxes[j].value = ch; });
+        syncOtp();
+        const nextEmpty = Array.from(otpBoxes).findIndex(b => !b.value);
+        if (nextEmpty >= 0) otpBoxes[nextEmpty].focus(); else otpBoxes[3].focus();
+      });
+    });
+
+    // Override script.js login to show OTP step UI
+    const _origLogin = window.login;
+    window.login = async function() {
+      await _origLogin();
+      // Check if script.js revealed otpSection (means login succeeded)
+      if (document.getElementById('otpSection').style.display !== 'none') {
+        showOtpStep();
+      }
+    };
+
+    function showOtpStep() {
+      document.getElementById('loginStep').classList.add('hidden');
+      document.getElementById('otpStep').classList.remove('hidden');
+      document.getElementById('otpStep').classList.add('fade-up');
+      const email = document.getElementById('email').value;
+      document.getElementById('otpEmailDisplay').textContent = email;
+      otpBoxes[0].focus();
+    }
+
+    function goBackToLogin() {
+      document.getElementById('otpStep').classList.add('hidden');
+      document.getElementById('loginStep').classList.remove('hidden');
+      // Reset OTP boxes
+      otpBoxes.forEach(b => b.value = '');
+      hiddenOtp.value = '';
+      // Hide script.js's otpSection
+      document.getElementById('otpSection').style.display = 'none';
+    }
+
+    // If script.js sets otpSection display (on page load / from sessionStorage), show step 2
+    const observer = new MutationObserver(() => {
+      if (document.getElementById('otpSection').style.display !== 'none') {
+        showOtpStep();
+      }
+    });
+    observer.observe(document.getElementById('otpSection'), { attributes: true, attributeFilter: ['style'] });
+
+    document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+    document.getElementById('email').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('password').focus(); });
+  </script>
+<script src="i18n.js"></script>
+<script src="chatbot.js"></script>
+</body>
+</html>

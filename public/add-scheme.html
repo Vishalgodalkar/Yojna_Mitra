@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add / Edit Scheme – AgriScheme Admin</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary:       '#154212',
+            'primary-700': '#1a5216',
+            'primary-100': '#dcfce7',
+            'primary-50':  '#f0fdf4',
+          },
+          fontFamily: { sans: ['Public Sans', 'ui-sans-serif', 'system-ui'] },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Public Sans', sans-serif; background: #f5f7fb; }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .field-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 11px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+      font-family: 'Public Sans', sans-serif;
+      color: #111827;
+    }
+    .field-input:focus {
+      border-color: #154212;
+      box-shadow: 0 0 0 3px rgba(21,66,18,0.08);
+    }
+    select.field-input { cursor: pointer; }
+    textarea.field-input {
+      height: auto;
+      padding: 12px 14px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.4s ease forwards; }
+    .delay-1 { animation-delay: 0.08s; }
+    .delay-2 { animation-delay: 0.16s; }
+    .delay-3 { animation-delay: 0.24s; }
+  </style>
+</head>
+
+<body class="min-h-screen">
+
+  <!-- AUTH GUARD -->
+  <script>
+    if (!localStorage.getItem('adminToken') || localStorage.getItem('admin') !== 'true') {
+      window.location.href = 'admin-login.html';
+    }
+  </script>
+
+  <!-- HEADER -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="admin-dashboard.html"
+          class="flex items-center justify-center w-9 h-9 border-2 border-gray-200 rounded-xl hover:border-primary hover:text-primary transition text-gray-400">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+        </a>
+        <div>
+          <h1 id="pageTitle" class="text-lg font-bold text-gray-900 leading-tight">Add New Scheme</h1>
+          <p class="text-xs text-gray-400">AgriScheme Admin Panel</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="editBadge" class="hidden bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">Edit Mode</span>
+        <a href="admin-dashboard.html"
+          class="text-sm text-gray-500 hover:text-primary font-semibold transition px-3 py-2 rounded-xl hover:bg-gray-100">
+          Cancel
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+
+    <form onsubmit="event.preventDefault(); addScheme()" class="space-y-6">
+
+      <!-- SECTION 1: Basic Information -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 fade-up">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-9 h-9 rounded-xl bg-primary-100 flex items-center justify-center">
+            <svg class="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-gray-900" data-i18n="basicInfo">Basic Information</h2>
+            <p class="text-xs text-gray-400" data-i18n="basicInfoSub">Core scheme details</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+          <!-- Scheme Name -->
+          <div class="sm:col-span-2">
+            <label class="field-label" for="schemeName"><span data-i18n="schemeName">Scheme Name</span> <span class="text-red-400 normal-case font-normal">*</span></label>
+            <input id="schemeName" type="text" placeholder="e.g. PM Kisan Samman Nidhi" class="field-input" required/>
+          </div>
+
+          <!-- State -->
+          <div>
+            <label class="field-label" for="state" data-i18n="stateCoverage">State / Coverage</label>
+            <select id="state" class="field-input">
+              <option value="">All India (National)</option>
+              <option value="All">All States</option>
+              <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+              <option>Bihar</option><option>Chhattisgarh</option><option>Goa</option>
+              <option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option>
+              <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option>
+              <option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option>
+              <option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option>
+              <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+              <option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option>
+              <option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option>
+              <option>West Bengal</option>
+            </select>
+          </div>
+
+          <!-- Category -->
+          <div>
+            <label class="field-label" for="category"><span data-i18n="categoryFilter">Category</span> <span class="text-red-400 normal-case font-normal">*</span></label>
+            <select id="category" class="field-input" required>
+              <option value="">Select category</option>
+              <option>Agriculture</option>
+              <option>Financial Aid</option>
+              <option>Irrigation</option>
+              <option>Equipment</option>
+              <option>Social Welfare</option>
+              <option>Business</option>
+              <option>Fisheries</option>
+              <option>Livestock</option>
+              <option>Horticulture</option>
+              <option>Rural Development</option>
+            </select>
+          </div>
+
+          <!-- Crop Type -->
+          <div>
+            <label class="field-label" for="cropType" data-i18n="cropType">Crop Type</label>
+            <input id="cropType" type="text" placeholder="e.g. Wheat, Rice, All" class="field-input"/>
+          </div>
+
+          <!-- Apply Link -->
+          <div>
+            <label class="field-label" for="applyLink" data-i18n="officialApplyLink">Official Apply Link</label>
+            <input id="applyLink" type="url" placeholder="https://pmkisan.gov.in" class="field-input"/>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SECTION 2: Eligibility Criteria -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 fade-up delay-1">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center">
+            <svg class="w-5 h-5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-gray-900" data-i18n="eligibilityCriteria">Eligibility Criteria</h2>
+            <p class="text-xs text-gray-400" data-i18n="eligibilitySub">Used to match farmers automatically</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+          <!-- Max Land -->
+          <div>
+            <label class="field-label" for="maxLand">
+              <span data-i18n="maxLand">Max Land</span>
+              <span class="text-gray-400 normal-case font-normal">(acres)</span>
+            </label>
+            <input id="maxLand" type="number" min="0" step="0.1" placeholder="e.g. 5 (leave blank for no limit)" class="field-input"/>
+          </div>
+
+          <!-- Max Income -->
+          <div>
+            <label class="field-label" for="maxIncome">
+              <span data-i18n="maxAnnualIncome">Max Annual Income</span>
+              <span class="text-gray-400 normal-case font-normal">(₹)</span>
+            </label>
+            <input id="maxIncome" type="number" min="0" placeholder="e.g. 200000 (leave blank for no limit)" class="field-input"/>
+          </div>
+
+        </div>
+
+        <div class="mt-4 bg-blue-50 border border-blue-100 rounded-xl px-4 py-3 flex items-start gap-2">
+          <svg class="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <p class="text-xs text-blue-700">Leave fields blank to make a scheme available to all farmers regardless of land or income limits.</p>
+        </div>
+      </div>
+
+      <!-- SECTION 3: Description & Details -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 fade-up delay-2">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-9 h-9 rounded-xl bg-purple-100 flex items-center justify-center">
+            <svg class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 10h16M4 14h16M4 18h7"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-gray-900" data-i18n="descAndBenefits">Description & Benefits</h2>
+            <p class="text-xs text-gray-400" data-i18n="descAndBenefitsSub">Shown to farmers on the scheme details page</p>
+          </div>
+        </div>
+
+        <div class="space-y-5">
+
+          <!-- Description -->
+          <div>
+            <label class="field-label" for="description" data-i18n="description">Description</label>
+            <textarea id="description" rows="4" placeholder="Provide a clear description of what this scheme offers and who it's for…" class="field-input"></textarea>
+          </div>
+
+          <!-- Benefits -->
+          <div>
+            <label class="field-label" for="benefits">
+              <span data-i18n="benefitsLabel">Benefits</span>
+              <span class="text-gray-400 normal-case font-normal">(comma-separated)</span>
+            </label>
+            <textarea id="benefits" rows="3" placeholder="e.g. ₹6000 per year direct income support, 3 installments of ₹2000 each" class="field-input"></textarea>
+          </div>
+
+          <!-- Documents -->
+          <div>
+            <label class="field-label" for="documents">
+              <span data-i18n="documentsLabel">Required Documents</span>
+              <span class="text-gray-400 normal-case font-normal">(comma-separated)</span>
+            </label>
+            <textarea id="documents" rows="3" placeholder="e.g. Aadhaar Card, Bank Account, Land Record" class="field-input"></textarea>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SECTION 4: Video -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 fade-up delay-3">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-9 h-9 rounded-xl bg-red-100 flex items-center justify-center">
+            <svg class="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+              <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-gray-900" data-i18n="videoGuide">Video Guide</h2>
+            <p class="text-xs text-gray-400" data-i18n="videoGuideSub">Helps farmers understand the scheme</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <label class="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-primary hover:bg-primary-50 transition has-[:checked]:border-primary has-[:checked]:bg-primary-50">
+            <input type="radio" name="videoType" value="auto" checked class="w-4 h-4 accent-primary"/>
+            <div>
+              <div class="font-semibold text-gray-900 text-sm">Auto-fetch from YouTube</div>
+              <div class="text-xs text-gray-400">AI finds the most relevant video</div>
+            </div>
+          </label>
+          <label class="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-primary hover:bg-primary-50 transition has-[:checked]:border-primary has-[:checked]:bg-primary-50">
+            <input type="radio" name="videoType" value="manual" class="w-4 h-4 accent-primary"/>
+            <div>
+              <div class="font-semibold text-gray-900 text-sm">Manual YouTube Link</div>
+              <div class="text-xs text-gray-400">Paste a specific YouTube URL</div>
+            </div>
+          </label>
+        </div>
+
+        <div>
+          <label class="field-label" for="youtubeVideo" data-i18n="youtubeUrl">YouTube Video URL (for manual mode)</label>
+          <input id="youtubeVideo" type="url" placeholder="https://www.youtube.com/watch?v=…" class="field-input"/>
+        </div>
+      </div>
+
+      <!-- SUCCESS / ERROR FEEDBACK -->
+      <div id="formFeedback" class="hidden rounded-2xl px-5 py-4 flex items-center gap-3 text-sm font-semibold"></div>
+
+      <!-- SUBMIT -->
+      <div class="flex gap-3 pb-8">
+        <a href="admin-dashboard.html"
+          class="flex-1 sm:flex-none sm:w-40 h-13 flex items-center justify-center border-2 border-gray-200 hover:border-gray-300 rounded-xl font-semibold text-gray-600 transition py-3.5">
+          <span data-i18n="cancel">Cancel</span>
+        </a>
+        <button type="submit" id="submitBtn"
+          class="flex-1 h-13 bg-primary hover:bg-primary-700 text-white rounded-xl font-bold transition shadow-lg shadow-primary/20 flex items-center justify-center gap-2 py-3.5">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 13l4 4L19 7"/>
+          </svg>
+          <span id="submitBtnLabel" data-i18n="saveScheme">Save Scheme</span>
+        </button>
+      </div>
+
+    </form>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    // Show edit mode UI if editing
+    if (localStorage.getItem('editSchemeId')) {
+      document.getElementById('pageTitle').textContent = 'Edit Scheme';
+      document.getElementById('editBadge').classList.remove('hidden');
+      document.getElementById('submitBtnLabel').textContent = 'Update Scheme';
+    }
+
+    // Intercept addScheme() to show inline feedback and notification status
+    const _origAddScheme = window.addScheme;
+    window.addScheme = async function() {
+      const btn = document.getElementById('submitBtn');
+      const label = document.getElementById('submitBtnLabel');
+      const feedback = document.getElementById('formFeedback');
+      feedback.classList.add('hidden');
+
+      const origLabel = label.textContent;
+      btn.disabled = true;
+      label.textContent = 'Saving…';
+      btn.insertAdjacentHTML('afterbegin', '<svg class="w-5 h-5 animate-spin mr-2" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>');
+
+      // Intercept fetch to capture the response before script.js redirects
+      const origFetch = window.fetch;
+      let apiResponse = null;
+      window.fetch = async function(...args) {
+        const res = await origFetch(...args);
+        // Clone to read body without consuming it
+        if (typeof args[0] === 'string' && (args[0].includes('/add-scheme') || args[0].includes('/update-scheme'))) {
+          const clone = res.clone();
+          try { apiResponse = await clone.json(); } catch(e) {}
+        }
+        return res;
+      };
+
+      // Intercept alert to capture error messages
+      const origAlert = window.alert;
+      let alertMsg = null;
+      window.alert = (msg) => { alertMsg = msg; };
+
+      // Intercept redirect to show success screen before navigating
+      const origHref = Object.getOwnPropertyDescriptor(window.location, 'href');
+      let redirectTarget = null;
+      try {
+        Object.defineProperty(window.location, 'href', {
+          set(val) { redirectTarget = val; },
+          get() { return origHref ? origHref.get.call(window.location) : window.location.toString(); },
+          configurable: true
+        });
+      } catch(e) {}
+
+      try { await _origAddScheme(); } catch(e) {}
+
+      window.fetch = origFetch;
+      window.alert = origAlert;
+      try {
+        if (origHref) Object.defineProperty(window.location, 'href', origHref);
+      } catch(e) {}
+
+      btn.disabled = false;
+      const spinner = btn.querySelector('svg.animate-spin');
+      if (spinner) spinner.remove();
+      label.textContent = origLabel;
+
+      if (alertMsg && !apiResponse?.success) {
+        // Show error
+        feedback.className = 'rounded-2xl px-5 py-4 flex items-center gap-3 text-sm font-semibold bg-red-50 border border-red-200 text-red-700';
+        feedback.innerHTML = `<svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>${alertMsg.replace('❌','').trim()}</span>`;
+        feedback.classList.remove('hidden');
+        feedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      if (apiResponse?.success || redirectTarget) {
+        // Show success with notification info, then redirect
+        const isEdit = !!localStorage.getItem('editSchemeId');
+        const notifMsg = !isEdit && apiResponse?.data?.notificationQueued
+          ? '<br/><span style="font-weight:500;opacity:0.85;">📧 All registered farmers are being notified by email.</span>'
+          : '';
+        feedback.className = 'rounded-2xl px-5 py-4 flex flex-col gap-1 text-sm font-semibold bg-green-50 border border-green-200 text-green-800';
+        feedback.innerHTML = `
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 flex-shrink-0 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
+            <span>${isEdit ? 'Scheme updated successfully!' : 'Scheme added successfully!'}</span>
+          </div>
+          ${notifMsg ? `<div class="ml-7 text-xs text-green-700 font-medium">${notifMsg.replace('<br/>','')}</div>` : ''}
+          <div class="ml-7 text-xs text-green-600 mt-1">Redirecting to dashboard…</div>`;
+        feedback.classList.remove('hidden');
+        feedback.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => { window.location.href = redirectTarget || 'admin-dashboard.html'; }, 1800);
+      }
+    };
+
+    // Handle state select — if user typed a value for state in edit mode, select it
+    const _origLoadEditScheme = window.loadEditScheme;
+    window.loadEditScheme = async function() {
+      await _origLoadEditScheme();
+      // Sync state select with text value if needed
+      const stateInput = document.getElementById('state');
+      if (stateInput && stateInput.tagName === 'SELECT') {
+        // The state field is now a select, but loadEditScheme sets .value which works fine for selects
+      }
+    };
+  </script>
+<script src="i18n.js"></script>
+<script src="chatbot.js"></script>
+</body>
+</html>

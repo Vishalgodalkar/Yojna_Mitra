@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand palette */
+  --color-primary:           #154212;
+  --color-primary-light:     #2d5a27;
+  --color-primary-dark:      #0d2b0b;
+  --color-primary-50:        #f0f7ee;
+  --color-primary-100:       #d5eacf;
+  --color-secondary:         #904d00;
+  --color-secondary-light:   #fe932c;
+  --color-accent:            #a1d494;
+
+  /* Neutral */
+  --color-surface:           #f8f9ff;
+  --color-surface-low:       #eef4ff;
+  --color-surface-high:      #dfe9fa;
+  --color-outline:           #72796e;
+  --color-on-surface:        #121c28;
+
+  /* Typography */
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius */
+  --radius-card: 1.25rem;
+  --radius-btn:  0.75rem;
+  --radius-input: 0.625rem;
+}
+
+/* ---- base ---- */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f8f9ff;
+  color: #121c28;
+  font-family: "Public Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- scrollbar ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c2c9bb; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #72796e; }
+
+/* ---- focus ring ---- */
+:focus-visible {
+  outline: 2px solid #154212;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---- skeleton animation ---- */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #e5eeff 25%, #f0f4ff 50%, #e5eeff 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 0.5rem;
+}

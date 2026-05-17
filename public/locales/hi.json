@@ -1,0 +1,264 @@
+{
+  "common": {
+    "appName": "एग्रीस्कीम",
+    "welcome": "स्वागत है",
+    "loading": "लोड हो रहा है...",
+    "error": "त्रुटि",
+    "success": "सफल",
+    "submit": "जमा करें",
+    "cancel": "रद्द करें",
+    "save": "सहेजें",
+    "edit": "संपादित करें",
+    "delete": "हटाएं",
+    "search": "खोजें",
+    "filter": "फ़िल्टर",
+    "back": "वापस",
+    "next": "अगला",
+    "previous": "पिछला",
+    "close": "बंद करें",
+    "yes": "हाँ",
+    "no": "नहीं"
+  },
+  "navigation": {
+    "home": "होम",
+    "schemes": "योजनाएं",
+    "applications": "आवेदन",
+    "profile": "प्रोफ़ाइल",
+    "login": "लॉगिन",
+    "signup": "साइन अप",
+    "logout": "लॉगआउट",
+    "dashboard": "डैशबोर्ड",
+    "help": "सहायता"
+  },
+  "auth": {
+    "login": {
+      "title": "वापस आपका स्वागत है",
+      "subtitle": "अपनी कृषि यात्रा जारी रखने के लिए लॉगिन करें",
+      "mobile": "मोबाइल नंबर",
+      "mobilePlaceholder": "मोबाइल नंबर दर्ज करें",
+      "password": "पासवर्ड",
+      "passwordPlaceholder": "पासवर्ड दर्ज करें",
+      "loginButton": "लॉगिन करें",
+      "otpTitle": "OTP सत्यापन",
+      "otpPlaceholder": "OTP दर्ज करें",
+      "verifyButton": "OTP सत्यापित करें",
+      "newUser": "नए उपयोगकर्ता?",
+      "createAccount": "खाता बनाएं"
+    },
+    "signup": {
+      "title": "खाता बनाएं",
+      "subtitle": "आज ही अपनी स्मार्ट खेती की यात्रा शुरू करें",
+      "name": "पूरा नाम",
+      "namePlaceholder": "पूरा नाम दर्ज करें",
+      "mobile": "मोबाइल नंबर",
+      "mobilePlaceholder": "मोबाइल नंबर दर्ज करें",
+      "password": "पासवर्ड",
+      "passwordPlaceholder": "पासवर्ड बनाएं",
+      "signupButton": "खाता बनाएं",
+      "existingUser": "पहले से खाता है?",
+      "loginLink": "लॉगिन करें"
+    }
+  },
+  "home": {
+    "hero": {
+      "title": "स्मार्ट योजनाओं के साथ ग्रामीण विकास को सशक्त बनाना",
+      "subtitle": "सरकारी कृषि सहायता को आसानी से नेविगेट करें। हम नीति और आपके खेत के बीच की खाई को पाटते हैं।",
+      "getStarted": "शुरू करें",
+      "exploreSchemes": "योजनाएं देखें"
+    },
+    "features": {
+      "title": "आपकी सफलता की खेती",
+      "subtitle": "हमारा प्लेटफ़ॉर्म जटिल नौकरशाही प्रक्रियाओं को तीन कार्रवाई योग्य चरणों में सरल बनाने के लिए डिज़ाइन किया गया है",
+      "feature1": {
+        "title": "अनुकूलित सुझाव",
+        "description": "हमारा AI-संचालित इंजन आपके खेत की अनूठी प्रोफ़ाइल का विश्लेषण करता है और आपको उन योजनाओं से मिलाता है जिनके लिए आप वास्तव में पात्र हैं"
+      },
+      "feature2": {
+        "title": "आसान आवेदन",
+        "description": "कागजी कार्रवाई छोड़ें। हमारे सरलीकृत डिजिटल फॉर्म आपको बिना किसी जटिल शब्दावली के चरण-दर-चरण प्रक्रिया के माध्यम से मार्गदर्शन करते हैं"
+      },
+      "feature3": {
+        "title": "रीयल-टाइम ट्रैकिंग",
+        "description": "अपनी स्थिति के बारे में फिर कभी आश्चर्य न करें। जैसे ही आपका आवेदन सिस्टम के माध्यम से आगे बढ़ता है, तुरंत सूचनाएं प्राप्त करें"
+      }
+    },
+    "stats": {
+      "farmersHelped": "किसानों की मदद की",
+      "approvalRate": "अनुमोदन दर",
+      "totalSchemes": "कुल योजनाएं"
+    },
+    "cta": {
+      "title": "अपने खेत को बढ़ाने के लिए तैयार हैं?",
+      "subtitle": "हजारों किसानों में शामिल हों जो पहले से ही अपने भविष्य को सुरक्षित करने के लिए एग्रीस्कीम का उपयोग कर रहे हैं",
+      "button": "मुफ्त में शुरू करें"
+    }
+  },
+  "schemes": {
+    "title": "सरकारी योजनाएं खोजें",
+    "subtitle": "कृषि सब्सिडी, वित्तीय सहायता, सिंचाई सहायता और बहुत कुछ देखें",
+    "searchPlaceholder": "योजनाएं खोजें...",
+    "filters": {
+      "state": "राज्य",
+      "allStates": "सभी राज्य",
+      "cropType": "फसल का प्रकार",
+      "cropPlaceholder": "फसल का प्रकार",
+      "category": "श्रेणी",
+      "allCategories": "सभी श्रेणियां"
+    },
+    "categories": {
+      "all": "सभी योजनाएं",
+      "financial": "वित्तीय सहायता",
+      "irrigation": "सिंचाई",
+      "equipment": "उपकरण",
+      "agriculture": "कृषि",
+      "livestock": "पशुधन",
+      "horticulture": "बागवानी"
+    },
+    "card": {
+      "viewDetails": "विवरण देखें",
+      "apply": "आवेदन करें",
+      "benefit": "लाभ",
+      "eligibility": "पात्रता",
+      "documents": "दस्तावेज़"
+    },
+    "noResults": "कोई योजना नहीं मिली",
+    "loading": "योजनाएं लोड हो रही हैं..."
+  },
+  "profile": {
+    "title": "किसान प्रोफ़ाइल",
+    "subtitle": "व्यक्तिगत सरकारी योजनाओं को खोजने के लिए अपनी प्रोफ़ाइल पूरी करें",
+    "personalInfo": "व्यक्तिगत जानकारी",
+    "farmInfo": "खेत की जानकारी",
+    "documents": "उपलब्ध दस्तावेज़",
+    "fields": {
+      "age": "उम्र",
+      "agePlaceholder": "उम्र दर्ज करें",
+      "gender": "लिंग",
+      "genderSelect": "लिंग चुनें",
+      "male": "पुरुष",
+      "female": "महिला",
+      "other": "अन्य",
+      "state": "राज्य",
+      "statePlaceholder": "राज्य दर्ज करें",
+      "district": "जिला",
+      "districtPlaceholder": "जिला दर्ज करें",
+      "land": "भूमि (एकड़)",
+      "landPlaceholder": "भूमि का आकार दर्ज करें",
+      "cropType": "फसल का प्रकार",
+      "cropPlaceholder": "उदाहरण: गेहूं, चावल",
+      "income": "वार्षिक आय",
+      "incomePlaceholder": "वार्षिक आय दर्ज करें",
+      "category": "किसान श्रेणी",
+      "categorySelect": "श्रेणी चुनें",
+      "smallFarmer": "छोटा किसान",
+      "marginalFarmer": "सीमांत किसान",
+      "largeFarmer": "बड़ा किसान",
+      "irrigation": "सिंचाई उपलब्ध",
+      "irrigationSelect": "चुनें"
+    },
+    "documentsAvailable": {
+      "title": "उपलब्ध दस्तावेज़",
+      "bank": "बैंक खाता",
+      "aadhaar": "आधार कार्ड",
+      "landRecord": "भूमि रिकॉर्ड"
+    },
+    "saveButton": "प्रोफ़ाइल सहेजें",
+    "completion": "प्रोफ़ाइल पूर्णता"
+  },
+  "dashboard": {
+    "title": "स्मार्ट खेती, स्मार्ट योजनाएं",
+    "subtitle": "अपनी खेत प्रोफ़ाइल के अनुरूप सरकारी योजनाओं की खोज करें",
+    "checkSchemes": "मेरी योजनाएं जांचें",
+    "profileCard": {
+      "title": "किसान प्रोफ़ाइल",
+      "subtitle": "व्यक्तिगत जानकारी",
+      "name": "नाम",
+      "mobile": "मोबाइल",
+      "age": "उम्र",
+      "state": "राज्य",
+      "land": "भूमि",
+      "acres": "एकड़",
+      "income": "आय",
+      "editProfile": "प्रोफ़ाइल संपादित करें"
+    },
+    "schemesSection": {
+      "title": "पात्र योजनाएं",
+      "subtitle": "आपकी प्रोफ़ाइल के आधार पर व्यक्तिगत योजनाएं",
+      "refresh": "रीफ्रेश करें"
+    },
+    "weather": {
+      "title": "आज का मौसम",
+      "temperature": "तापमान",
+      "humidity": "आर्द्रता",
+      "wind": "हवा"
+    },
+    "prices": {
+      "title": "मंडी भाव",
+      "perQuintal": "प्रति क्विंटल",
+      "viewAll": "सभी देखें"
+    }
+  },
+  "applications": {
+    "title": "मेरे आवेदन",
+    "subtitle": "अपने योजना आवेदनों को ट्रैक करें",
+    "status": {
+      "draft": "ड्राफ्ट",
+      "submitted": "जमा किया गया",
+      "underReview": "समीक्षाधीन",
+      "documentsRequested": "दस्तावेज़ अनुरोधित",
+      "approved": "स्वीकृत",
+      "rejected": "अस्वीकृत"
+    },
+    "applicationNumber": "आवेदन संख्या",
+    "submittedOn": "जमा किया गया",
+    "viewDetails": "विवरण देखें",
+    "noApplications": "कोई आवेदन नहीं मिला"
+  },
+  "notifications": {
+    "title": "सूचनाएं",
+    "markAllRead": "सभी को पढ़ा हुआ चिह्नित करें",
+    "noNotifications": "कोई नई सूचना नहीं"
+  },
+  "help": {
+    "title": "सहायता और समर्थन",
+    "faq": "अक्सर पूछे जाने वाले प्रश्न",
+    "contact": "हमसे संपर्क करें",
+    "phone": "फोन",
+    "email": "ईमेल",
+    "whatsapp": "व्हाट्सएप"
+  },
+  "footer": {
+    "tagline": "प्रौद्योगिकी के माध्यम से किसानों को सशक्त बनाना",
+    "resources": "संसाधन",
+    "schemeDirectory": "योजना निर्देशिका",
+    "farmerBlog": "किसान ब्लॉग",
+    "support": "समर्थन",
+    "contactSupport": "संपर्क समर्थन",
+    "helpCenter": "सहायता केंद्र",
+    "legal": "कानूनी",
+    "privacy": "गोपनीयता नीति",
+    "terms": "सेवा की शर्तें",
+    "copyright": "© 2024 एग्रीस्कीम। ग्रामीण विकास को सशक्त बनाना।"
+  },
+  "messages": {
+    "loginSuccess": "सफलतापूर्वक लॉगिन हुआ",
+    "loginError": "लॉगिन विफल। कृपया पुनः प्रयास करें",
+    "signupSuccess": "साइनअप सफल। कृपया लॉगिन करें",
+    "signupError": "साइनअप विफल। कृपया पुनः प्रयास करें",
+    "profileSaved": "प्रोफ़ाइल सफलतापूर्वक सहेजी गई",
+    "profileError": "प्रोफ़ाइल सहेजने में त्रुटि",
+    "applicationSubmitted": "आवेदन सफलतापूर्वक जमा किया गया",
+    "applicationError": "आवेदन जमा करने में त्रुटि",
+    "fillAllFields": "कृपया सभी फ़ील्ड भरें",
+    "invalidMobile": "कृपया मान्य मोबाइल नंबर दर्ज करें",
+    "invalidOTP": "अमान्य OTP",
+    "otpSent": "OTP भेजा गया",
+    "sessionExpired": "सत्र समाप्त हो गया। कृपया फिर से लॉगिन करें"
+  },
+  "voice": {
+    "listening": "सुन रहा है...",
+    "speak": "बोलें",
+    "stopListening": "सुनना बंद करें",
+    "notSupported": "आपका ब्राउज़र वॉयस इनपुट का समर्थन नहीं करता है"
+  }
+}

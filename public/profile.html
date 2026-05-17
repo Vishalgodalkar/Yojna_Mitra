@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Farmer Profile – AgriScheme</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary:       '#154212',
+            'primary-700': '#1a5216',
+            'primary-600': '#1e6118',
+            'primary-100': '#dcfce7',
+            'primary-50':  '#f0fdf4',
+            secondary:     '#904d00',
+          },
+          fontFamily: { sans: ['Public Sans', 'ui-sans-serif', 'system-ui'] },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Public Sans', sans-serif; background: #f5f7fb; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.45s ease forwards; }
+    .delay-1 { animation-delay: 0.06s; }
+    .delay-2 { animation-delay: 0.12s; }
+    .delay-3 { animation-delay: 0.18s; }
+    .delay-4 { animation-delay: 0.24s; }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 50px;
+      padding: 0 14px 0 44px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+      font-family: 'Public Sans', sans-serif;
+      color: #111827;
+    }
+    .field-input.no-icon { padding-left: 14px; }
+    .field-input:focus { border-color: #154212; box-shadow: 0 0 0 3px rgba(21,66,18,0.08); }
+
+    .field-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      pointer-events: none;
+    }
+
+    select.field-input { cursor: pointer; }
+
+    .doc-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: #fff;
+    }
+    .doc-card:hover { border-color: #154212; background: #f0fdf4; }
+    .doc-card input[type="checkbox"] { display: none; }
+    .doc-card.checked { border-color: #154212; background: #f0fdf4; }
+    .doc-check-box {
+      width: 22px;
+      height: 22px;
+      border: 2px solid #d1d5db;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .doc-card.checked .doc-check-box {
+      border-color: #154212;
+      background: #154212;
+    }
+    .doc-check-icon { display: none; }
+    .doc-card.checked .doc-check-icon { display: block; }
+
+    /* Progress steps */
+    .step-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step-line { flex: 1; height: 2px; background: #e5e7eb; }
+
+    /* Mobile bottom nav */
+    @media (max-width: 767px) { .bottom-nav { display: flex; } }
+    @media (min-width: 768px) { .bottom-nav { display: none; } }
+  </style>
+</head>
+
+<body class="min-h-screen pb-24 md:pb-0">
+
+  <!-- HEADER -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+
+      <a href="index.html" class="flex items-center gap-2 text-primary font-bold text-xl">
+        <svg class="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20c4 0 4-2 8-2s4 2 8 2v-2c-4 0-4-2-8-2-1.17 0-1.93.1-2.54.21C14.72 12.04 16.5 9 17 8z"/>
+        </svg>
+        AgriScheme
+      </a>
+
+      <div class="flex items-center gap-2">
+        <a href="app.html" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-primary transition px-3 py-2 rounded-xl hover:bg-gray-100">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </a>
+        <button onclick="logout()" class="flex items-center gap-1.5 text-sm font-semibold text-gray-500 hover:text-red-600 transition px-3 py-2 rounded-xl hover:bg-red-50 border-2 border-gray-200 hover:border-red-200">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          <span class="hidden sm:inline">Logout</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- PAGE TITLE -->
+    <div class="mb-8 fade-up">
+      <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center flex-shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900 mb-1" data-i18n="farmerProfile">Farmer Profile</h1>
+          <p class="text-gray-500" data-i18n="profileSubtitle">Complete your profile to discover schemes you're eligible for.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROGRESS INDICATOR -->
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mb-8 fade-up delay-1">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="step-dot bg-primary text-white">1</div>
+        <div class="step-line"></div>
+        <div class="step-dot bg-primary text-white">2</div>
+        <div class="step-line"></div>
+        <div class="step-dot bg-gray-100 text-gray-400" id="step3dot">3</div>
+      </div>
+      <div class="flex gap-0 text-xs font-semibold">
+        <div class="flex-1 text-primary" data-i18n="personalInfo">Personal Info</div>
+        <div class="flex-1 text-center text-primary" data-i18n="farmDetails">Farm Details</div>
+        <div class="flex-1 text-right text-gray-400" id="step3label" data-i18n="availableDocs">Documents</div>
+      </div>
+    </div>
+
+    <form onsubmit="event.preventDefault(); saveProfile()">
+
+      <!-- SECTION 1: Personal Info -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-6 fade-up delay-1">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-9 h-9 rounded-xl bg-primary-100 flex items-center justify-center">
+            <svg class="w-5 h-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-gray-900" data-i18n="personalInfo">Personal Information</h2>
+            <p class="text-xs text-gray-400">Basic details about yourself</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+          <!-- Age -->
+          <div>
+            <label class="field-label" for="age" data-i18n="age">Age (years)</label>
+            <div class="relative">
+              <svg class="field-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <input id="age" type="number" min="18" max="100" placeholder="e.g. 35" class="field-input"/>
+            </div>
+          </div>
+
+          <!-- Gender -->
+          <div>
+            <label class="field-label" for="gender">Gender</label>
+            <div class="relative">
+              <svg class="field-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="M12 8v8m-4-4h8"/>
+              </svg>
+              <select id="gender" class="field-input">
+                <option value="">Select gender</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- State -->
+          <div>
+            <label class="field-label" for="state">State</label>
+            <div class="relative">
+              <svg class="field-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+              <select id="state" class="field-input">
+                <option value="">Select state</option>
+                <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+                <option>Bihar</option><option>Chhattisgarh</option><option>Goa</option>
+                <option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option>
+                <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option>
+                <option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option>
+                <option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option>
+                <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+                <option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option>
+                <option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option>
+                <option>West Bengal</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- District -->
+          <div>
+            <label class="field-label" for="district" data-i18n="district">District</label>
+            <div class="relative">
+              <svg class="field-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+              </svg>
+              <input id="district" type="text" placeholder="Enter your district" class="field-input"/>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SECTION 2: Farm Details -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-6 fade-up delay-2">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center">
+            <svg class="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20c4 0 4-2 8-2s4 2 8 2v-2c-4 0-4-2-8-2-1.17 0-1.93.1-2.54.21C14.72 12.04 16.5 9 17 8z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-gray-900" data-i18n="farmDetails">Farm Details</h2>
+            <p class="text-xs text-gray-400">Information about your farming operations</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+          <!-- Land -->
+          <div>
+            <label class="field-label" for="land">
+              Land Size
+              <span class="text-gray-400 normal-case font-normal">(acres)</span>
+            </label>
+            <div class="relative">
+              <svg class="field-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+              </svg>
+              <input id="land" type="number" min="0" step="0.1" placeholder="e.g. 2.5" class="field-input"/>
+            </div>
+          </div>
+
+          <!-- Crop Type -->
+          <div>
+            <label class="field-label" for="cropType" data-i18n="cropType">Crop Type</label>
+            <div class="relative">
+              <svg class="field-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"/>
+              </svg>
+              <input id="cropType" type="text" placeholder="e.g. Wheat, Rice, Vegetables" class="field-input"/>
+            </div>
+          </div>
+
+          <!-- Annual Income -->
+          <div>
+            <label class="field-label" for="income">
+              Annual Income
+              <span class="text-gray-400 normal-case font-normal">(₹)</span>
+            </label>
+            <div class="relative">
+              <svg class="field-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <input id="income" type="number" min="0" placeholder="e.g. 150000" class="field-input"/>
+            </div>
+          </div>
+
+          <!-- Farmer Category -->
+          <div>
+            <label class="field-label" for="category" data-i18n="farmerCategory">Farmer Category</label>
+            <div class="relative">
+              <svg class="field-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/>
+              </svg>
+              <select id="category" class="field-input">
+                <option value="">Select category</option>
+                <option>Small Farmer</option>
+                <option>Marginal Farmer</option>
+                <option>Large Farmer</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Irrigation -->
+          <div class="sm:col-span-2">
+            <label class="field-label" for="irrigation" data-i18n="irrigationAvail">Irrigation Available?</label>
+            <div class="grid grid-cols-2 gap-3 mt-1">
+              <label class="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-primary hover:bg-primary-50 transition has-[:checked]:border-primary has-[:checked]:bg-primary-50">
+                <input type="radio" name="irrigationChoice" value="Yes" onchange="document.getElementById('irrigation').value='Yes'; styleIrrigationCards();" class="w-5 h-5 accent-primary"/>
+                <div>
+                  <div class="font-semibold text-gray-900" data-i18n="yes">Yes</div>
+                  <div class="text-xs text-gray-500">Irrigation available</div>
+                </div>
+              </label>
+              <label class="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-primary hover:bg-primary-50 transition has-[:checked]:border-primary has-[:checked]:bg-primary-50">
+                <input type="radio" name="irrigationChoice" value="No" onchange="document.getElementById('irrigation').value='No'; styleIrrigationCards();" class="w-5 h-5 accent-primary"/>
+                <div>
+                  <div class="font-semibold text-gray-900" data-i18n="no">No</div>
+                  <div class="text-xs text-gray-500">Rain-fed / no irrigation</div>
+                </div>
+              </label>
+            </div>
+            <select id="irrigation" class="sr-only" aria-hidden="true">
+              <option value="">Select</option>
+              <option>Yes</option>
+              <option>No</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SECTION 3: Documents -->
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-8 fade-up delay-3">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center">
+            <svg class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-gray-900" data-i18n="availableDocs">Available Documents</h2>
+            <p class="text-xs text-gray-400">Select documents you currently have</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+          <label class="doc-card" id="card-bank" onclick="toggleDocCard('bank', 'card-bank')">
+            <input type="checkbox" id="bank"/>
+            <div class="doc-check-box">
+              <svg class="doc-check-icon w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div>
+              <div class="font-semibold text-gray-900 text-sm" data-i18n="bankAccount">Bank Account</div>
+              <div class="text-xs text-gray-400">Passbook / statement</div>
+            </div>
+          </label>
+
+          <label class="doc-card" id="card-aadhaar" onclick="toggleDocCard('aadhaar', 'card-aadhaar')">
+            <input type="checkbox" id="aadhaar"/>
+            <div class="doc-check-box">
+              <svg class="doc-check-icon w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div>
+              <div class="font-semibold text-gray-900 text-sm" data-i18n="aadhaarCard">Aadhaar Card</div>
+              <div class="text-xs text-gray-400">Government ID proof</div>
+            </div>
+          </label>
+
+          <label class="doc-card" id="card-landRecord" onclick="toggleDocCard('landRecord', 'card-landRecord')">
+            <input type="checkbox" id="landRecord"/>
+            <div class="doc-check-box">
+              <svg class="doc-check-icon w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div>
+              <div class="font-semibold text-gray-900 text-sm" data-i18n="landRecord">Land Record</div>
+              <div class="text-xs text-gray-400">Khasra / Khatauni</div>
+            </div>
+          </label>
+
+        </div>
+      </div>
+
+      <!-- SAVE BUTTON -->
+      <div class="fade-up delay-4">
+        <div class="bg-primary-50 border border-primary-100 rounded-2xl p-5 mb-5">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-primary mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p class="text-sm text-primary-700 font-medium">Your profile data is used only to match you with eligible government schemes. It is kept private and secure.</p>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full h-14 bg-primary hover:bg-primary-700 text-white rounded-2xl text-base font-bold transition shadow-lg shadow-primary/20 flex items-center justify-center gap-2"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 13l4 4L19 7"/>
+          </svg>
+          <span data-i18n="saveProfile">Save Profile & Find Schemes</span>
+        </button>
+
+      </div>
+
+    </form>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 px-2 py-2">
+    <div class="grid grid-cols-4 gap-1">
+      <a href="index.html" class="flex flex-col items-center gap-0.5 py-2 rounded-xl text-gray-400 hover:text-primary transition">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] font-medium">Home</span>
+      </a>
+      <a href="schemes.html" class="flex flex-col items-center gap-0.5 py-2 rounded-xl text-gray-400 hover:text-primary transition">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="text-[10px] font-medium">Schemes</span>
+      </a>
+      <a href="app.html" class="flex flex-col items-center gap-0.5 py-2 rounded-xl text-gray-400 hover:text-primary transition">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span class="text-[10px] font-medium">Dashboard</span>
+      </a>
+      <a href="profile.html" class="flex flex-col items-center gap-0.5 py-2 rounded-xl text-primary bg-primary-50 transition">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span class="text-[10px] font-semibold">Profile</span>
+      </a>
+    </div>
+  </nav>
+
+  <script src="script.js"></script>
+  <script>
+    // Custom doc card toggle (checkbox wrapper)
+    function toggleDocCard(id, cardId) {
+      event.preventDefault();
+      const cb = document.getElementById(id);
+      cb.checked = !cb.checked;
+      const card = document.getElementById(cardId);
+      if (cb.checked) card.classList.add('checked');
+      else card.classList.remove('checked');
+    }
+
+    // Sync irrigation radio with hidden select (for script.js saveProfile())
+    function styleIrrigationCards() {} // no-op, handled inline
+
+    // After loadProfileForm() runs, sync UI from DOM values
+    const _origLoadProfileForm = window.loadProfileForm;
+    window.loadProfileForm = async function() {
+      if (_origLoadProfileForm) await _origLoadProfileForm();
+
+      // Sync irrigation radio buttons
+      const irrVal = document.getElementById('irrigation').value;
+      if (irrVal) {
+        const radios = document.querySelectorAll('input[name="irrigationChoice"]');
+        radios.forEach(r => { r.checked = (r.value === irrVal); });
+      }
+
+      // Sync doc cards
+      ['bank', 'aadhaar', 'landRecord'].forEach(id => {
+        const cb = document.getElementById(id);
+        const card = document.getElementById('card-' + id);
+        if (cb && card && cb.checked) card.classList.add('checked');
+      });
+
+      // Activate step 3 dot
+      document.getElementById('step3dot').classList.remove('bg-gray-100', 'text-gray-400');
+      document.getElementById('step3dot').classList.add('bg-primary', 'text-white');
+      document.getElementById('step3label').classList.remove('text-gray-400');
+      document.getElementById('step3label').classList.add('text-primary');
+    };
+
+    // Load existing profile on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof loadProfileForm === 'function') loadProfileForm();
+    });
+  </script>
+<script src="i18n.js"></script>
+<script src="chatbot.js"></script>
+</body>
+</html>

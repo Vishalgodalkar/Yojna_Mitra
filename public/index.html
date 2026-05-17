@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="AgriScheme – India's trusted platform for discovering government agricultural schemes, checking eligibility, and accessing real mandi prices."/>
+  <title>AgriScheme – Empowering Indian Farmers</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary:       '#154212',
+            'primary-700': '#1a5216',
+            'primary-600': '#1e6118',
+            'primary-100': '#dcfce7',
+            'primary-50':  '#f0fdf4',
+            secondary:     '#904d00',
+            'sec-50':      '#fff7ed',
+            accent:        '#a1d494',
+          },
+          fontFamily: { sans: ['Public Sans', 'ui-sans-serif', 'system-ui'] },
+          animation: {
+            'fade-up':   'fadeUp 0.65s ease forwards',
+            'fade-in':   'fadeIn 0.5s ease forwards',
+            'count-up':  'countUp 1.5s ease forwards',
+          },
+          keyframes: {
+            fadeUp:   { '0%': { opacity: '0', transform: 'translateY(28px)' }, '100%': { opacity: '1', transform: 'translateY(0)' } },
+            fadeIn:   { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+            countUp:  { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Public Sans', sans-serif; background: #f8fdf8; color: #121c28; }
+    html { scroll-behavior: smooth; }
+
+    /* scroll-triggered reveal */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    /* gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 0%, #a1d494 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* hero particle dots */
+    .dot-grid {
+      background-image: radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* category card hover */
+    .cat-card { transition: all 0.25s ease; }
+    .cat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(21,66,18,0.12); }
+
+    /* feature card */
+    .feat-card { transition: all 0.25s ease; }
+    .feat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(21,66,18,0.1); }
+
+    /* step connector */
+    .step-line::after {
+      content: '';
+      position: absolute;
+      top: 24px;
+      left: calc(50% + 32px);
+      width: calc(100% - 64px);
+      height: 2px;
+      background: linear-gradient(90deg, #154212, #a1d494);
+    }
+
+    /* counter */
+    .counter { font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 768px) {
+      .step-line::after { display: none; }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen">
+
+<!-- ===================== HEADER ===================== -->
+<header id="navbar" class="bg-white/95 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-50 transition-shadow duration-300">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+
+    <!-- Logo -->
+    <a href="index.html" class="flex items-center gap-2 text-primary font-bold text-xl shrink-0">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" opacity="0.2" fill="currentColor"/>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 14s1.5 2 4 2 4-2 4-2"/>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v4M12 2C9 5 7 8 7 12M12 2c3 3 5 6 5 10"/>
+      </svg>
+      AgriScheme
+    </a>
+
+    <!-- Desktop nav -->
+    <nav class="hidden md:flex items-center gap-1">
+      <a href="index.html" class="px-4 py-2 rounded-lg text-sm font-semibold text-primary bg-primary-50 transition-colors" data-i18n="home">Home</a>
+      <a href="schemes.html" class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:text-primary hover:bg-gray-50 transition-colors" data-i18n="exploreSchemes">Discover Schemes</a>
+      <a href="app.html" class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:text-primary hover:bg-gray-50 transition-colors" data-i18n="dashboard">Dashboard</a>
+      <a href="setu.html" class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:text-primary hover:bg-gray-50 transition-colors flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Find Setu
+      </a>
+    </nav>
+
+    <!-- Desktop auth -->
+    <div class="hidden md:flex items-center gap-2">
+      <a href="login.html" class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 border-2 border-gray-200 hover:border-primary hover:text-primary transition-colors" data-i18n="login">Login</a>
+      <a href="signup.html" class="px-5 py-2 rounded-lg text-sm font-semibold bg-primary text-white hover:bg-primary-700 transition-colors shadow-sm" data-i18n="signup">Sign Up Free</a>
+    </div>
+
+    <!-- Hamburger -->
+    <button id="hamburger" onclick="toggleMenu()" class="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors" aria-label="Menu">
+      <svg id="ham-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+      <svg id="close-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobileMenu" class="hidden md:hidden border-t border-gray-100 bg-white">
+    <div class="px-4 py-3 flex flex-col gap-1">
+      <a href="index.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-primary bg-primary-50">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Home
+      </a>
+      <a href="schemes.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        Discover Schemes
+      </a>
+      <a href="app.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+        Dashboard
+      </a>
+      <div class="flex gap-2 pt-2 border-t border-gray-100 mt-1">
+        <a href="login.html" class="flex-1 text-center px-4 py-3 rounded-xl text-sm font-semibold border-2 border-gray-200 text-gray-700 hover:border-primary hover:text-primary transition-colors">Login</a>
+        <a href="signup.html" class="flex-1 text-center px-4 py-3 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary-700 transition-colors">Sign Up Free</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+
+<!-- ===================== HERO ===================== -->
+<section class="relative min-h-[92vh] flex items-center overflow-hidden bg-primary">
+  <!-- Background image -->
+  <div class="absolute inset-0">
+    <img
+      src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=1600&auto=format&fit=crop"
+      alt="Indian farmer in field"
+      class="w-full h-full object-cover opacity-30"
+      loading="eager"
+    />
+  </div>
+  <!-- Dot grid overlay -->
+  <div class="absolute inset-0 dot-grid opacity-40"></div>
+  <!-- Gradient -->
+  <div class="absolute inset-0 bg-gradient-to-br from-primary via-primary/95 to-primary-600/80"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-20 w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+      <!-- Left: Text -->
+      <div>
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-white/90 text-sm font-semibold px-4 py-2 rounded-full mb-8 backdrop-blur-sm">
+          <span class="w-2 h-2 bg-accent rounded-full animate-pulse"></span>
+          🇮🇳 India's Farmer Support Platform
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight mb-6">
+          Smart Schemes<br/>
+          <span class="gradient-text">for Smart Farmers</span>
+        </h1>
+
+        <p class="text-white/80 text-lg sm:text-xl leading-relaxed mb-10 max-w-xl">
+          Discover 200+ government schemes you're eligible for, check real-time mandi prices, and access crop guidance — all in one free platform.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3 mb-12">
+          <a href="signup.html"
+            class="inline-flex items-center justify-center gap-2 bg-white text-primary font-bold px-8 py-4 rounded-2xl text-base hover:bg-primary-100 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5 active:translate-y-0">
+            <span data-i18n="getStarted">Get Started Free</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </a>
+          <a href="schemes.html"
+            class="inline-flex items-center justify-center gap-2 bg-transparent border-2 border-white/40 text-white font-bold px-8 py-4 rounded-2xl text-base hover:bg-white/10 hover:border-white/60 transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <span data-i18n="browseSchemes">Browse Schemes</span>
+          </a>
+        </div>
+
+        <!-- Trust indicators -->
+        <div class="flex flex-wrap gap-6">
+          <div class="flex items-center gap-2 text-white/70 text-sm">
+            <svg class="w-4 h-4 text-accent" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            100% Free
+          </div>
+          <div class="flex items-center gap-2 text-white/70 text-sm">
+            <svg class="w-4 h-4 text-accent" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            No paperwork
+          </div>
+          <div class="flex items-center gap-2 text-white/70 text-sm">
+            <svg class="w-4 h-4 text-accent" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            Available in Hindi
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Floating cards -->
+      <div class="hidden lg:flex flex-col gap-4 items-end">
+
+        <!-- Card 1: Live scheme count -->
+        <div class="bg-white rounded-2xl p-5 shadow-2xl w-72">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 bg-primary-100 rounded-xl flex items-center justify-center">
+              <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            </div>
+            <div>
+              <p class="text-xs text-gray-500 font-medium">Available Schemes</p>
+              <p class="text-2xl font-black text-primary counter" id="heroSchemeCount">200+</p>
+            </div>
+          </div>
+          <div class="flex gap-1.5 flex-wrap">
+            <span class="text-xs bg-green-100 text-green-700 px-2.5 py-1 rounded-full font-medium">Agriculture</span>
+            <span class="text-xs bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full font-medium">Financial Aid</span>
+            <span class="text-xs bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full font-medium">Irrigation</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Mandi prices -->
+        <div class="bg-white rounded-2xl p-5 shadow-2xl w-64">
+          <div class="flex items-center justify-between mb-3">
+            <p class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Today's Mandi Price</p>
+            <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+          </div>
+          <div class="space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-medium text-gray-700">🌾 Wheat</span>
+              <span class="text-sm font-bold text-green-700">₹2,275/qtl</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-medium text-gray-700">🌾 Rice</span>
+              <span class="text-sm font-bold text-green-700">₹2,183/qtl</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-medium text-gray-700">🫘 Soybean</span>
+              <span class="text-sm font-bold text-green-700">₹4,600/qtl</span>
+            </div>
+          </div>
+          <p class="text-xs text-gray-400 mt-3">MSP Rates 2024-25</p>
+        </div>
+
+        <!-- Card 3: Eligibility -->
+        <div class="bg-gradient-to-br from-primary to-primary-600 rounded-2xl p-5 shadow-2xl w-56 text-white">
+          <svg class="w-8 h-8 mb-3 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <p class="text-sm font-semibold mb-1">Quick Eligibility Check</p>
+          <p class="text-xs opacity-70 mb-4">Fill your profile in 2 minutes and see which schemes you qualify for.</p>
+          <a href="signup.html" class="block text-center bg-white text-primary text-xs font-bold px-4 py-2 rounded-xl hover:bg-primary-100 transition-colors">
+            Check Now →
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave bottom -->
+  <div class="absolute bottom-0 left-0 right-0">
+    <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0 60L48 50C96 40 192 20 288 15C384 10 480 20 576 28C672 36 768 42 864 40C960 38 1056 28 1152 22C1248 16 1344 14 1392 13L1440 12V60H1392C1344 60 1248 60 1152 60C1056 60 960 60 864 60C768 60 672 60 576 60C480 60 384 60 288 60C192 60 96 60 48 60H0Z" fill="#f8fdf8"/>
+    </svg>
+  </div>
+</section>
+
+
+<!-- ===================== STATS BAR ===================== -->
+<section class="bg-white border-b border-gray-100 py-6">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-0 divide-x divide-gray-100">
+
+      <div class="text-center px-4 py-2 reveal">
+        <p class="text-3xl sm:text-4xl font-black text-primary counter" id="statSchemes">—</p>
+        <p class="text-sm text-gray-500 font-medium mt-1">Government Schemes</p>
+      </div>
+      <div class="text-center px-4 py-2 reveal reveal-delay-1">
+        <p class="text-3xl sm:text-4xl font-black text-primary">28</p>
+        <p class="text-sm text-gray-500 font-medium mt-1">States Covered</p>
+      </div>
+      <div class="text-center px-4 py-2 reveal reveal-delay-2">
+        <p class="text-3xl sm:text-4xl font-black text-primary">10</p>
+        <p class="text-sm text-gray-500 font-medium mt-1">Scheme Categories</p>
+      </div>
+      <div class="text-center px-4 py-2 reveal reveal-delay-3">
+        <p class="text-3xl sm:text-4xl font-black text-primary">₹0</p>
+        <p class="text-sm text-gray-500 font-medium mt-1">Platform Cost</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================== FEATURES ===================== -->
+<section class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6">
+  <div class="text-center mb-16 reveal">
+    <span class="inline-block bg-primary-100 text-primary text-sm font-bold px-4 py-1.5 rounded-full mb-4">Why AgriScheme</span>
+    <h2 class="text-3xl sm:text-4xl font-black text-gray-900 mb-4">Everything a Farmer Needs</h2>
+    <p class="text-gray-500 text-lg max-w-xl mx-auto">From scheme discovery to market prices — we've built the complete toolkit for the modern Indian farmer.</p>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <!-- Feature 1 -->
+    <div class="feat-card bg-white rounded-2xl border border-gray-100 p-7 shadow-sm reveal reveal-delay-1">
+      <div class="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center mb-5">
+        <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-gray-900 mb-2">Smart Eligibility Matching</h3>
+      <p class="text-gray-500 text-sm leading-relaxed">Enter your profile once — land, income, state, crop. We instantly match you with every scheme you qualify for.</p>
+    </div>
+
+    <!-- Feature 2 -->
+    <div class="feat-card bg-white rounded-2xl border border-gray-100 p-7 shadow-sm reveal reveal-delay-2">
+      <div class="w-12 h-12 bg-blue-100 rounded-2xl flex items-center justify-center mb-5">
+        <svg class="w-6 h-6 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-gray-900 mb-2">Live Mandi Prices</h3>
+      <p class="text-gray-500 text-sm leading-relaxed">Real-time market prices from data.gov.in for your commodity and district. Know when to sell and when to hold.</p>
+    </div>
+
+    <!-- Feature 3 -->
+    <div class="feat-card bg-white rounded-2xl border border-gray-100 p-7 shadow-sm reveal reveal-delay-3">
+      <div class="w-12 h-12 bg-red-100 rounded-2xl flex items-center justify-center mb-5">
+        <svg class="w-6 h-6 text-red-600" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-gray-900 mb-2">Video Application Guides</h3>
+      <p class="text-gray-500 text-sm leading-relaxed">Each scheme comes with a curated YouTube video guide showing you exactly how to apply — step by step.</p>
+    </div>
+
+    <!-- Feature 4 -->
+    <div class="feat-card bg-white rounded-2xl border border-gray-100 p-7 shadow-sm reveal reveal-delay-1">
+      <div class="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center mb-5">
+        <svg class="w-6 h-6 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-gray-900 mb-2">MSP Price Reference</h3>
+      <p class="text-gray-500 text-sm leading-relaxed">Always know the Minimum Support Price for your crop and compare against live mandi rates.</p>
+    </div>
+
+    <!-- Feature 5 -->
+    <div class="feat-card bg-white rounded-2xl border border-gray-100 p-7 shadow-sm reveal reveal-delay-2">
+      <div class="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center mb-5">
+        <svg class="w-6 h-6 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-gray-900 mb-2">Hindi Language Support</h3>
+      <p class="text-gray-500 text-sm leading-relaxed">Platform available in Hindi so rural farmers can access all features comfortably in their own language.</p>
+    </div>
+
+    <!-- Feature 6 -->
+    <div class="feat-card bg-primary rounded-2xl p-7 shadow-sm reveal reveal-delay-3">
+      <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center mb-5">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-white mb-2">Secure & Private</h3>
+      <p class="text-white/70 text-sm leading-relaxed">Your data is encrypted and never shared. OTP-based login keeps your account secure.</p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===================== HOW IT WORKS ===================== -->
+<section class="bg-white py-20 sm:py-28">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block bg-primary-100 text-primary text-sm font-bold px-4 py-1.5 rounded-full mb-4">Simple Process</span>
+      <h2 class="text-3xl sm:text-4xl font-black text-gray-900 mb-4">Start in 3 Easy Steps</h2>
+      <p class="text-gray-500 text-lg max-w-xl mx-auto">No complex forms. No office visits. Just 3 steps to discover your government benefits.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+
+      <!-- Step connector line (desktop only) -->
+      <div class="hidden md:block absolute top-10 left-1/4 right-1/4 h-0.5 bg-gradient-to-r from-primary-100 via-primary to-primary-100" style="top: 2.5rem; left: 16%; right: 16%;"></div>
+
+      <!-- Step 1 -->
+      <div class="text-center reveal reveal-delay-1">
+        <div class="relative inline-block mb-6">
+          <div class="w-20 h-20 bg-primary rounded-full flex items-center justify-center mx-auto shadow-lg shadow-primary/30">
+            <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          </div>
+          <span class="absolute -top-1 -right-1 w-7 h-7 bg-white border-2 border-primary text-primary text-xs font-black rounded-full flex items-center justify-center">1</span>
+        </div>
+        <h3 class="text-xl font-bold text-gray-900 mb-3">Create Your Profile</h3>
+        <p class="text-gray-500 text-sm leading-relaxed max-w-xs mx-auto">Sign up free and fill in your farm details — state, land size, crop type, annual income. Takes 2 minutes.</p>
+        <a href="signup.html" class="inline-block mt-4 text-primary font-semibold text-sm hover:underline">Create Account →</a>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="text-center reveal reveal-delay-2">
+        <div class="relative inline-block mb-6">
+          <div class="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto shadow-lg shadow-orange-800/30">
+            <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <span class="absolute -top-1 -right-1 w-7 h-7 bg-white border-2 border-secondary text-secondary text-xs font-black rounded-full flex items-center justify-center">2</span>
+        </div>
+        <h3 class="text-xl font-bold text-gray-900 mb-3">Discover Eligible Schemes</h3>
+        <p class="text-gray-500 text-sm leading-relaxed max-w-xs mx-auto">Our system instantly shows all government schemes you're eligible for — Central and State, sorted by relevance.</p>
+        <a href="schemes.html" class="inline-block mt-4 text-secondary font-semibold text-sm hover:underline">Browse Schemes →</a>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="text-center reveal reveal-delay-3">
+        <div class="relative inline-block mb-6">
+          <div class="w-20 h-20 bg-primary-600 rounded-full flex items-center justify-center mx-auto shadow-lg shadow-primary/30">
+            <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <span class="absolute -top-1 -right-1 w-7 h-7 bg-white border-2 border-primary text-primary text-xs font-black rounded-full flex items-center justify-center">3</span>
+        </div>
+        <h3 class="text-xl font-bold text-gray-900 mb-3">Apply & Get Benefits</h3>
+        <p class="text-gray-500 text-sm leading-relaxed max-w-xs mx-auto">Watch the video guide, click the official portal link, submit your application with your documents and get your benefits.</p>
+        <a href="schemes.html" class="inline-block mt-4 text-primary font-semibold text-sm hover:underline">Get Started →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================== SCHEME CATEGORIES ===================== -->
+<section class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6">
+  <div class="text-center mb-14 reveal">
+    <span class="inline-block bg-primary-100 text-primary text-sm font-bold px-4 py-1.5 rounded-full mb-4">Browse by Category</span>
+    <h2 class="text-3xl sm:text-4xl font-black text-gray-900 mb-4">Find Schemes by Type</h2>
+    <p class="text-gray-500 text-lg max-w-xl mx-auto">Every category of government support, all in one place.</p>
+  </div>
+
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+
+    <a href="schemes.html?category=Agriculture" class="cat-card bg-green-50 border border-green-100 rounded-2xl p-5 text-center group reveal reveal-delay-1">
+      <div class="text-4xl mb-3">🌾</div>
+      <p class="font-bold text-gray-800 text-sm">Agriculture</p>
+      <p class="text-xs text-gray-500 mt-1 group-hover:text-primary transition-colors">Seeds, soil, crop support</p>
+    </a>
+
+    <a href="schemes.html?category=Financial Aid" class="cat-card bg-blue-50 border border-blue-100 rounded-2xl p-5 text-center group reveal reveal-delay-2">
+      <div class="text-4xl mb-3">💰</div>
+      <p class="font-bold text-gray-800 text-sm">Financial Aid</p>
+      <p class="text-xs text-gray-500 mt-1 group-hover:text-blue-700 transition-colors">Loans, subsidies, credit</p>
+    </a>
+
+    <a href="schemes.html?category=Irrigation" class="cat-card bg-cyan-50 border border-cyan-100 rounded-2xl p-5 text-center group reveal reveal-delay-3">
+      <div class="text-4xl mb-3">💧</div>
+      <p class="font-bold text-gray-800 text-sm">Irrigation</p>
+      <p class="text-xs text-gray-500 mt-1 group-hover:text-cyan-700 transition-colors">Water, drip, sprinkler</p>
+    </a>
+
+    <a href="schemes.html?category=Equipment" class="cat-card bg-orange-50 border border-orange-100 rounded-2xl p-5 text-center group reveal reveal-delay-4">
+      <div class="text-4xl mb-3">🚜</div>
+      <p class="font-bold text-gray-800 text-sm">Equipment</p>
+      <p class="text-xs text-gray-500 mt-1 group-hover:text-orange-700 transition-colors">Machinery, tractors, tools</p>
+    </a>
+
+    <a href="schemes.html?category=Livestock" class="cat-card bg-amber-50 border border-amber-100 rounded-2xl p-5 text-center group reveal reveal-delay-5">
+      <div class="text-4xl mb-3">🐄</div>
+      <p class="font-bold text-gray-800 text-sm">Livestock</p>
+      <p class="text-xs text-gray-500 mt-1 group-hover:text-amber-700 transition-colors">Dairy, poultry, cattle</p>
+    </a>
+
+    <a href="schemes.html?category=Horticulture" class="cat-card bg-lime-50 border border-lime-100 rounded-2xl p-5 text-center group reveal reveal-delay-1">
+      <div class="text-4xl mb-3">🍅</div>
+      <p class="font-bold text-gray-800 text-sm">Horticulture</p>
+      <p class="text-xs text-gray-500 mt-1 group-hover:text-lime-700 transition-colors">Fruits, vegetables, flowers</p>
+    </a>
+
+    <a href="schemes.html?category=Fisheries" class="cat-card bg-teal-50 border border-teal-100 rounded-2xl p-5 text-center group reveal reveal-delay-2">
+      <div class="text-4xl mb-3">🐟</div>
+      <p class="font-bold text-gray-800 text-sm">Fisheries</p>
+      <p class="text-xs text-gray-500 mt-1 group-hover:text-teal-700 transition-colors">Aquaculture, fishing</p>
+    </a>
+
+    <a href="schemes.html?category=Rural Development" class="cat-card bg-indigo-50 border border-indigo-100 rounded-2xl p-5 text-center group reveal reveal-delay-3">
+      <div class="text-4xl mb-3">🏘️</div>
+      <p class="font-bold text-gray-800 text-sm">Rural Dev</p>
+      <p class="text-xs text-gray-500 mt-1 group-hover:text-indigo-700 transition-colors">MGNREGA, village dev</p>
+    </a>
+
+    <a href="schemes.html?category=Social Welfare" class="cat-card bg-purple-50 border border-purple-100 rounded-2xl p-5 text-center group reveal reveal-delay-4">
+      <div class="text-4xl mb-3">🤝</div>
+      <p class="font-bold text-gray-800 text-sm">Social Welfare</p>
+      <p class="text-xs text-gray-500 mt-1 group-hover:text-purple-700 transition-colors">Insurance, pension</p>
+    </a>
+
+    <a href="schemes.html" class="cat-card bg-gray-800 border border-gray-700 rounded-2xl p-5 text-center group reveal reveal-delay-5">
+      <div class="text-4xl mb-3">🔍</div>
+      <p class="font-bold text-white text-sm">All Schemes</p>
+      <p class="text-xs text-gray-400 mt-1">Browse everything</p>
+    </a>
+
+  </div>
+</section>
+
+
+<!-- ===================== TESTIMONIALS ===================== -->
+<section class="bg-white py-20 sm:py-28">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="text-center mb-16 reveal">
+      <span class="inline-block bg-primary-100 text-primary text-sm font-bold px-4 py-1.5 rounded-full mb-4">Farmer Stories</span>
+      <h2 class="text-3xl sm:text-4xl font-black text-gray-900 mb-4">Real Results, Real Farmers</h2>
+      <p class="text-gray-500 text-lg max-w-xl mx-auto">Farmers across India are securing government support through AgriScheme.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+      <div class="bg-gray-50 rounded-2xl p-7 border border-gray-100 reveal reveal-delay-1">
+        <div class="flex gap-1 mb-4">
+          <span class="text-amber-400">★★★★★</span>
+        </div>
+        <p class="text-gray-700 leading-relaxed mb-5 text-sm">"मुझे PM-KISAN का पता ही नहीं था। AgriScheme ने मुझे 3 योजनाओं के लिए eligible बताया और apply करने का पूरा video दिखाया। अब मुझे ₹6,000 सालाना मिलते हैं।"</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-green-200 rounded-full flex items-center justify-center text-lg">👨‍🌾</div>
+          <div>
+            <p class="font-bold text-gray-800 text-sm">Ramesh Patel</p>
+            <p class="text-xs text-gray-500">Wheat Farmer, Gujarat</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-primary rounded-2xl p-7 text-white reveal reveal-delay-2">
+        <div class="flex gap-1 mb-4">
+          <span class="text-accent">★★★★★</span>
+        </div>
+        <p class="text-white/90 leading-relaxed mb-5 text-sm">"I got the PM Fasal Bima Yojana insurance through AgriScheme's guidance. When flooding destroyed my rice crop, I received compensation within weeks. This app saved my family."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-lg">👩‍🌾</div>
+          <div>
+            <p class="font-bold text-white text-sm">Sunita Devi</p>
+            <p class="text-xs text-white/70">Rice Farmer, Bihar</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 rounded-2xl p-7 border border-gray-100 reveal reveal-delay-3">
+        <div class="flex gap-1 mb-4">
+          <span class="text-amber-400">★★★★★</span>
+        </div>
+        <p class="text-gray-700 leading-relaxed mb-5 text-sm">"Drip irrigation subsidy application was so confusing before. AgriScheme showed me exactly which documents I needed and which portal to go to. Got 50% subsidy on my drip system."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-orange-200 rounded-full flex items-center justify-center text-lg">👨‍🌾</div>
+          <div>
+            <p class="font-bold text-gray-800 text-sm">Vijay Kulkarni</p>
+            <p class="text-xs text-gray-500">Cotton Farmer, Maharashtra</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================== CTA BANNER ===================== -->
+<section class="py-16 sm:py-20 px-4 sm:px-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="relative bg-primary rounded-3xl p-10 sm:p-16 text-center overflow-hidden reveal">
+      <!-- Decorative blobs -->
+      <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-24 -mt-24 pointer-events-none"></div>
+      <div class="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full -ml-16 -mb-16 pointer-events-none"></div>
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/3 rounded-full pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <span class="inline-block bg-white/15 text-white text-sm font-bold px-4 py-1.5 rounded-full mb-6 border border-white/20">🚀 Free Forever</span>
+        <h2 class="text-3xl sm:text-5xl font-black text-white mb-5 leading-tight">
+          Ready to Claim Your<br/>Government Benefits?
+        </h2>
+        <p class="text-white/75 text-lg mb-10 max-w-xl mx-auto">
+          Join thousands of farmers who discovered schemes they didn't know existed. Create your free account in 2 minutes.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <a href="signup.html"
+            class="inline-flex items-center justify-center gap-2 bg-white text-primary font-bold px-8 py-4 rounded-2xl text-base hover:bg-primary-100 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5">
+            Create Free Account
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </a>
+          <a href="schemes.html"
+            class="inline-flex items-center justify-center gap-2 border-2 border-white/40 text-white font-bold px-8 py-4 rounded-2xl text-base hover:bg-white/10 hover:border-white/60 transition-all">
+            Browse Schemes First
+          </a>
+        </div>
+        <p class="text-white/50 text-sm mt-6">No credit card required • No subscription • Always free</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="bg-gray-900 text-gray-300">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-8">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+
+      <!-- Brand -->
+      <div class="md:col-span-1">
+        <div class="flex items-center gap-2 text-white font-bold text-xl mb-4">
+          <svg class="w-6 h-6 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v4M12 2C9 5 7 8 7 12M12 2c3 3 5 6 5 10"/>
+          </svg>
+          AgriScheme
+        </div>
+        <p class="text-sm text-gray-400 leading-relaxed mb-5">Empowering Indian farmers with smart access to government schemes, market intelligence, and agricultural guidance.</p>
+        <div class="flex gap-2 text-xs text-gray-500">
+          <span class="bg-gray-800 px-2.5 py-1 rounded-full">🇮🇳 Made for India</span>
+          <span class="bg-gray-800 px-2.5 py-1 rounded-full">🔒 Secure</span>
+        </div>
+      </div>
+
+      <!-- Platform -->
+      <div>
+        <h4 class="text-white font-bold text-sm mb-5">Platform</h4>
+        <div class="space-y-3">
+          <a href="schemes.html" class="block text-sm hover:text-white transition-colors">Discover Schemes</a>
+          <a href="app.html" class="block text-sm hover:text-white transition-colors">Farmer Dashboard</a>
+          <a href="profile.html" class="block text-sm hover:text-white transition-colors">My Profile</a>
+        </div>
+      </div>
+
+      <!-- Scheme Categories -->
+      <div>
+        <h4 class="text-white font-bold text-sm mb-5">Categories</h4>
+        <div class="space-y-3">
+          <a href="schemes.html?category=Agriculture" class="block text-sm hover:text-white transition-colors">Agriculture</a>
+          <a href="schemes.html?category=Financial Aid" class="block text-sm hover:text-white transition-colors">Financial Aid</a>
+          <a href="schemes.html?category=Irrigation" class="block text-sm hover:text-white transition-colors">Irrigation</a>
+          <a href="schemes.html?category=Livestock" class="block text-sm hover:text-white transition-colors">Livestock</a>
+          <a href="schemes.html?category=Horticulture" class="block text-sm hover:text-white transition-colors">Horticulture</a>
+        </div>
+      </div>
+
+      <!-- Account -->
+      <div>
+        <h4 class="text-white font-bold text-sm mb-5">Account</h4>
+        <div class="space-y-3">
+          <a href="signup.html" class="block text-sm hover:text-white transition-colors">Sign Up Free</a>
+          <a href="login.html" class="block text-sm hover:text-white transition-colors">Login</a>
+          <a href="admin-login.html" class="block text-sm hover:text-white transition-colors">Admin Portal</a>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="border-t border-gray-800 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <p class="text-xs text-gray-600">© 2024 AgriScheme. Empowering Rural Growth.</p>
+      <div class="flex gap-5 text-xs text-gray-600">
+        <a href="#" class="hover:text-gray-400 transition-colors">Privacy Policy</a>
+        <a href="#" class="hover:text-gray-400 transition-colors">Terms of Service</a>
+        <a href="#" class="hover:text-gray-400 transition-colors">Contact Support</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ===================== MOBILE BOTTOM NAV ===================== -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-lg">
+  <div class="flex justify-around items-center px-2 py-2 safe-bottom">
+
+    <a href="index.html" class="flex flex-col items-center gap-0.5 px-4 py-2 rounded-xl bg-primary-50">
+      <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span class="text-[10px] font-bold text-primary">Home</span>
+    </a>
+
+    <a href="schemes.html" class="flex flex-col items-center gap-0.5 px-4 py-2 rounded-xl hover:bg-gray-50 transition-colors">
+      <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+      <span class="text-[10px] font-medium text-gray-500">Schemes</span>
+    </a>
+
+    <a href="app.html" class="flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors">
+      <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+      <span class="text-[10px] font-medium text-gray-500">Dashboard</span>
+    </a>
+
+    <a href="setu.html" class="flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors">
+      <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span class="text-[10px] font-medium text-gray-500">Setu</span>
+    </a>
+
+    <a href="login.html" class="flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors">
+      <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      <span class="text-[10px] font-medium text-gray-500">Login</span>
+    </a>
+
+  </div>
+</nav>
+<!-- Spacer for mobile nav -->
+<div class="md:hidden h-16"></div>
+
+
+<!-- ===================== SCRIPTS ===================== -->
+<script>
+// ---- Mobile hamburger ----
+function toggleMenu() {
+  const menu = document.getElementById('mobileMenu');
+  const hamIcon = document.getElementById('ham-icon');
+  const closeIcon = document.getElementById('close-icon');
+  const isOpen = !menu.classList.contains('hidden');
+  menu.classList.toggle('hidden', isOpen);
+  hamIcon.classList.toggle('hidden', !isOpen);
+  closeIcon.classList.toggle('hidden', isOpen);
+}
+
+// ---- Scroll-triggered reveal ----
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ---- Navbar shadow on scroll ----
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('shadow-md', window.scrollY > 10);
+});
+
+// ---- Category link handling (pass to schemes.html) ----
+document.querySelectorAll('a[href^="schemes.html?category="]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const category = new URL(a.href).searchParams.get('category');
+    sessionStorage.setItem('schemeCategory', category);
+    window.location.href = 'schemes.html';
+  });
+});
+
+// ---- Fetch live scheme count from API ----
+async function loadLiveSchemeCount() {
+  try {
+    const res = await fetch('http://localhost:5000/schemes');
+    if (!res.ok) return;
+    const data = await res.json();
+    const count = Array.isArray(data) ? data.length : 0;
+    if (!count) return;
+
+    // Update stats bar
+    const statEl = document.getElementById('statSchemes');
+    if (statEl) animateCounter(statEl, 0, count, 1800);
+
+    // Update hero card
+    const heroEl = document.getElementById('heroSchemeCount');
+    if (heroEl) heroEl.textContent = count + '+';
+
+  } catch (e) { /* API might not be running — fallback to placeholder */ }
+}
+
+function animateCounter(el, start, end, duration) {
+  const startTime = performance.now();
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(start + (end - start) * eased) + '+';
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// Boot
+loadLiveSchemeCount();
+</script>
+
+<script src="i18n.js"></script>
+<script src="chatbot.js"></script>
+</body>
+</html>
