@@ -115,6 +115,75 @@ class EmailService {
   }
 
   /**
+   * Send password reset OTP
+   */
+  async sendPasswordResetOTP(email, name, otp) {
+    try {
+      const hasEmailConfig = process.env.EMAIL_USER && process.env.EMAIL_PASSWORD;
+
+      if (!hasEmailConfig) {
+        logger.info(`Password reset OTP for ${email}: ${otp}`);
+        console.log(`\n🔑 ========================================`);
+        console.log(`🔑 Password Reset OTP for ${email}: ${otp}`);
+        console.log(`🔑 ========================================\n`);
+        return { success: true, message: 'OTP sent (no email config)' };
+      }
+
+      const firstName = name ? name.split(' ')[0] : 'Farmer';
+
+      const mailOptions = {
+        from: `"AgriScheme" <${process.env.EMAIL_USER}>`,
+        to: email,
+        subject: 'Reset Your AgriScheme Password',
+        html: `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/></head>
+<body style="margin:0;padding:0;background:#f5f7fb;font-family:'Segoe UI',Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f7fb;padding:32px 16px;">
+  <tr><td align="center">
+    <table width="520" cellpadding="0" cellspacing="0" style="max-width:520px;width:100%;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+      <tr>
+        <td style="background:linear-gradient(135deg,#154212 0%,#1e6118 100%);padding:32px 40px;text-align:center;">
+          <p style="margin:0 0 6px;color:rgba(255,255,255,0.65);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;">AgriScheme</p>
+          <h1 style="margin:0;color:#fff;font-size:24px;font-weight:800;">Password Reset</h1>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:36px 40px;">
+          <p style="margin:0 0 16px;font-size:15px;color:#374151;">Hi ${firstName},</p>
+          <p style="margin:0 0 24px;font-size:15px;color:#6b7280;line-height:1.6;">We received a request to reset your password. Use the code below — it's valid for <strong>15 minutes</strong>.</p>
+          <div style="background:#f0fdf4;border:2px dashed #154212;border-radius:12px;padding:28px 20px;text-align:center;margin:0 0 28px;">
+            <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:1.5px;">Your Reset Code</p>
+            <div style="font-size:40px;font-weight:900;color:#154212;letter-spacing:12px;">${otp}</div>
+          </div>
+          <div style="background:#fff7ed;border-left:4px solid #f97316;border-radius:8px;padding:14px 16px;margin:0 0 24px;">
+            <p style="margin:0;font-size:13px;color:#9a3412;line-height:1.5;">⚠️ <strong>Never share this code.</strong> AgriScheme will never ask for your OTP. If you didn't request this, you can safely ignore this email — your password won't change.</p>
+          </div>
+          <p style="margin:0;font-size:14px;color:#374151;">Best regards,<br/><strong style="color:#154212;">AgriScheme Team</strong></p>
+        </td>
+      </tr>
+      <tr>
+        <td style="background:#f9fafb;padding:18px 40px;text-align:center;border-top:1px solid #f3f4f6;">
+          <p style="margin:0;font-size:12px;color:#9ca3af;">This code expires in 15 minutes. © ${new Date().getFullYear()} AgriScheme.</p>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+</table>
+</body></html>`
+      };
+
+      const info = await this.transporter.sendMail(mailOptions);
+      logger.info(`Password reset OTP sent to ${email}: ${info.messageId}`);
+      return { success: true, message: 'Password reset OTP sent successfully' };
+
+    } catch (error) {
+      logger.error(`Password reset email failed: ${error.message}`);
+      throw new Error('Failed to send password reset email');
+    }
+  }
+
+  /**
    * Send application status update
    */
   async sendApplicationUpdate(email, applicationNumber, status) {

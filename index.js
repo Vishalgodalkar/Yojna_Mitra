@@ -112,13 +112,14 @@ app.post('/login', authLimiter, asyncHandler(async (req, res) => {
     return res.status(403).json({ success: false, message: 'Your account has been deactivated' });
   }
 
-  // Invalidate any prior OTPs for this email
-  await OtpToken.deleteMany({ email });
+  // Invalidate any prior login OTPs for this email
+  await OtpToken.deleteMany({ email, type: 'login' });
 
   const otp = emailService.generateOTP();
   await OtpToken.create({
     email,
     otp,
+    type: 'login',
     expiresAt: new Date(Date.now() + 10 * 60 * 1000)
   });
 
@@ -156,19 +157,19 @@ app.post('/admin-login', authLimiter, asyncHandler(async (req, res) => {
 app.post('/verify-otp', otpLimiter, asyncHandler(async (req, res) => {
   const { email, otp } = req.body;
 
-  const tokenDoc = await OtpToken.findOne({ email });
+  const tokenDoc = await OtpToken.findOne({ email, type: 'login' });
 
   if (!tokenDoc) {
     return res.status(400).json({ success: false, message: 'OTP expired or not found. Please request a new one.' });
   }
 
   if (tokenDoc.attempts >= 3) {
-    await OtpToken.deleteOne({ email });
+    await OtpToken.deleteOne({ email, type: 'login' });
     return res.status(429).json({ success: false, message: 'Too many failed attempts. Please request a new OTP.' });
   }
 
   if (tokenDoc.otp !== otp) {
-    await OtpToken.updateOne({ email }, { $inc: { attempts: 1 } });
+    await OtpToken.updateOne({ email, type: 'login' }, { $inc: { attempts: 1 } });
     return res.status(400).json({
       success: false,
       message: 'Invalid OTP. Please try again.',
@@ -177,7 +178,7 @@ app.post('/verify-otp', otpLimiter, asyncHandler(async (req, res) => {
   }
 
   // OTP valid — clean up and issue JWT
-  await OtpToken.deleteOne({ email });
+  await OtpToken.deleteOne({ email, type: 'login' });
 
   const user = await User.findOne({ email });
   if (!user) {
@@ -205,6 +206,85 @@ app.post('/verify-otp', otpLimiter, asyncHandler(async (req, res) => {
       }
     }
   });
+}));
+
+// ------------------ FORGOT PASSWORD (step 1: send reset OTP) ------------------
+app.post('/forgot-password', authLimiter, asyncHandler(async (req, res) => {
+  const { email } = req.body;
+
+  if (!email) {
+    return res.status(400).json({ success: false, message: 'Email address is required' });
+  }
+
+  const user = await User.findOne({ email: email.toLowerCase().trim() });
+  if (!user) {
+    return res.status(404).json({ success: false, message: 'No account found with this email address' });
+  }
+
+  if (!user.isActive) {
+    return res.status(403).json({ success: false, message: 'This account has been deactivated' });
+  }
+
+  // Invalidate any prior reset OTPs for this email
+  await OtpToken.deleteMany({ email: user.email, type: 'password-reset' });
+
+  const otp = emailService.generateOTP();
+  await OtpToken.create({
+    email: user.email,
+    otp,
+    type: 'password-reset',
+    expiresAt: new Date(Date.now() + 15 * 60 * 1000) // 15 minutes
+  });
+
+  await emailService.sendPasswordResetOTP(user.email, user.name, otp);
+
+  res.json({ success: true, message: 'Password reset code sent to your email', data: { email: user.email } });
+}));
+
+// ------------------ RESET PASSWORD (step 2: verify OTP + set new password) ------------------
+app.post('/reset-password', otpLimiter, asyncHandler(async (req, res) => {
+  const { email, otp, newPassword } = req.body;
+
+  if (!email || !otp || !newPassword) {
+    return res.status(400).json({ success: false, message: 'Email, OTP, and new password are required' });
+  }
+
+  if (newPassword.length < 6) {
+    return res.status(400).json({ success: false, message: 'Password must be at least 6 characters' });
+  }
+
+  const tokenDoc = await OtpToken.findOne({ email: email.toLowerCase().trim(), type: 'password-reset' });
+
+  if (!tokenDoc) {
+    return res.status(400).json({ success: false, message: 'Reset code expired or not found. Please request a new one.' });
+  }
+
+  if (tokenDoc.attempts >= 3) {
+    await OtpToken.deleteOne({ email: email.toLowerCase().trim(), type: 'password-reset' });
+    return res.status(429).json({ success: false, message: 'Too many failed attempts. Please request a new reset code.' });
+  }
+
+  if (tokenDoc.otp !== otp) {
+    await OtpToken.updateOne({ email: email.toLowerCase().trim(), type: 'password-reset' }, { $inc: { attempts: 1 } });
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid code. Please try again.',
+      attemptsRemaining: 3 - (tokenDoc.attempts + 1)
+    });
+  }
+
+  // OTP valid — update password and clean up
+  await OtpToken.deleteOne({ email: email.toLowerCase().trim(), type: 'password-reset' });
+
+  const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password');
+  if (!user) {
+    return res.status(404).json({ success: false, message: 'User not found' });
+  }
+
+  user.password = newPassword; // pre-save hook will hash it
+  await user.save();
+
+  res.json({ success: true, message: 'Password reset successful. Please login with your new password.' });
 }));
 
 // ------------------ SCHEME DISCOVERY (public) ------------------
