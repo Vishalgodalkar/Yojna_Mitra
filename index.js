@@ -480,9 +480,9 @@ app.post('/add-scheme', ...adminOnly, asyncHandler(async (req, res) => {
   User.find({ role: 'farmer', isActive: true }, 'email name')
     .then(farmers => emailService.notifyAllFarmers(farmers, scheme))
     .then(({ sent, failed }) => {
-      logger.info(`New scheme "${scheme.name}" — notified ${sent} farmers, ${failed} failed`);
+      console.log(`New scheme "${scheme.name}" — notified ${sent} farmers, ${failed} failed`);
     })
-    .catch(err => logger.error(`Farmer notification error: ${err.message}`));
+    .catch(err => console.error(`Farmer notification error: ${err.message}`));
 
   res.json({
     success: true,

@@ -1047,10 +1047,7 @@ async function addScheme() {
   };
 
   // ✅ CHECK EDIT MODE
-  const editId =
-    localStorage.getItem(
-      "editSchemeId"
-    );
+  const editId = new URLSearchParams(window.location.search).get("edit");
 
   let url =
     API + "/add-scheme";
@@ -1089,11 +1086,6 @@ async function addScheme() {
     await res.json();
 
   alert(result.message);
-
-  // ✅ CLEAR EDIT MODE
-  localStorage.removeItem(
-    "editSchemeId"
-  );
 
   // ✅ REDIRECT
   window.location.href =
@@ -1232,10 +1224,7 @@ async function loadAdminSchemes() {
 // ================= LOAD EDIT SCHEME =================
 async function loadEditScheme() {
 
-  const id =
-    localStorage.getItem(
-      "editSchemeId"
-    );
+  const id = new URLSearchParams(window.location.search).get("edit");
 
   if (!id) return;
 
@@ -1373,14 +1362,7 @@ async function deleteScheme(id) {
 
 // ================= EDIT SCHEME =================
 function editScheme(id) {
-
-  localStorage.setItem(
-    "editSchemeId",
-    id
-  );
-
-  window.location.href =
-    "add-scheme.html";
+  window.location.href = "add-scheme.html?edit=" + id;
 }
 // ================= AUTO LOAD =================
 if (
